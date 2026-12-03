@@ -196,8 +196,25 @@ body.dropping::after{content:"Drop to add it to your comment";position:fixed;ins
   .rcol .compose{order:1;margin:10px 10px 0}.rcol .cname{order:2;padding-bottom:8px}.rcol .rhead{order:3;border-top:1px solid var(--line)}.rcol .side{order:4}
   .hint{display:none}.tb .hide-s{display:none}
 }
-.rcol .compose .crow{flex-wrap:nowrap;gap:4px}.drow .dtx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcol .compose .crow{flex-wrap:nowrap;gap:4px}
+.ib.sp{min-width:44px;font-size:12.5px;font-weight:700}.ib#loopb.on{color:var(--brand)}
+.hint a{color:var(--muted)}.hint a:hover{color:var(--ink)}
+.c{position:relative;transition:border-color .15s,background .15s}.c.live{border-color:var(--brand);background:var(--brandsoft)}
+.c .h{padding-right:30px}.rcirc{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);color:transparent;font-size:12px;font-weight:900;display:grid;place-items:center}
+.rcirc:hover{border-color:var(--brand);color:var(--brand)}.rcirc.on{background:var(--brand);border-color:var(--brand);color:var(--brandink)}
+.sortb{width:auto;height:34px;border-radius:17px;padding:0 12px;font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.thb{border:0;background:transparent;font-size:16px}
+.keys{display:grid;gap:6px}.keys div{display:flex;gap:12px;align-items:center;font-size:13px}.keys span{color:var(--ink2)}
+kbd{min-width:28px;padding:2px 7px;border-radius:6px;background:rgba(127,127,127,.18);font:600 12px ui-monospace,Menlo,monospace;text-align:center}
+/* light */
+:root.light{--bg:#F3F1EC;--panel:#FFFFFF;--raise:#F7F5F1;--line:rgba(20,22,28,.10);--line2:rgba(20,22,28,.20);--ink:#14171F;--ink2:rgba(20,23,31,.86);
+  --muted:rgba(20,23,31,.6);--quiet:rgba(20,23,31,.45);--brand:#178A66;--brandink:#FFFFFF;--brandsoft:rgba(23,138,102,.12);--amber:#A66300;--amberbg:rgba(217,140,0,.13);--red:#C2362F;--redbg:rgba(194,54,47,.10);--blue:#1D5FBF;color-scheme:light}
+:root.light body,:root.light .tb{background:#ECEAE4}:root.light .center,:root.light .c{background:#F7F5F1}
+:root.light .pbtn{background:#14171F;color:#fff}:root.light .vpill,:root.light .c .tm,:root.light .c .badge,:root.light .chip{background:rgba(20,22,28,.07)}
+:root.light .vli.on{background:rgba(20,22,28,.08)}:root.light .vli:hover{background:rgba(20,22,28,.05)}:root.light .tl .track{background:rgba(20,22,28,.15)}
+:root.light .tl .head{background:#14171F}:root.light #modal .box,:root.light .menu{background:#fff}:root.light .decidebar{background:rgba(243,241,236,.95)}.drow .dtx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1199px){.cname .hide-s{display:none}}
+@media (max-width:1199px){.bar2{flex-wrap:wrap;border-radius:18px;padding:8px 10px;row-gap:4px}.bar2 .tl{order:-1;flex-basis:100%}.bar2 .tmc{margin-right:auto;font-size:12px}.bar2{column-gap:2px}.bar2 .ib{min-width:32px;padding:0 4px}.bar2 .ib.sp{min-width:40px}}
 </style>
 </head>
 <body>
@@ -322,18 +339,19 @@ function render(soft) {
       </div></div>
       <div class="bar2"><button class="pbtn" id="play" aria-label="Play">▶</button><span class="mono tmc" id="tm">0:00.0</span>
         <div class="tl" id="tl"><div class="track"></div><div class="fill" id="fill"></div><div id="mks"></div><div class="head" id="head"></div></div>
-        <div class="more"><button class="ib" id="moreb" aria-haspopup="true" title="Speed, compare, download">⋯</button><div class="menu" id="menu" hidden>
-          <div class="mlabel">Speed</div><div class="mrow">${[0.5, 1, 1.5, 2].map(s => `<button data-spd="${s}" class="${s === S.speed ? "on" : ""}">${s}×</button>`).join("")}</div>
+        <button class="ib sp" id="spdb" title="Playback speed">${S.speed}×</button><button class="ib" id="loopb" title="Play on repeat (L)">⟲</button><button class="ib" id="volb" title="Sound on or off (M)">🔊</button>
+        <div class="more"><button class="ib" id="moreb" aria-haspopup="true" title="Compare, download, start over">⋯</button><div class="menu" id="menu" hidden>
           ${prev ? `<button class="mi" id="cmp">${S.cmp ? "✓ Comparing with Version " + prev.v : "Compare with Version " + prev.v}</button>` : ""}
           ${v.download_url ? `<a class="mi" id="dl" href="${v.download_url}">⬇ Download this version</a>` : ""}
           <button class="mi" id="restart">↺ Watch from the start</button></div></div>
         <button class="ib" id="fs" title="Full screen" aria-label="Full screen">⛶</button></div>
-      <div class="hint">Space plays · double-tap the video to skip 5 s · drop or paste a photo or video anywhere to add it</div>
+      <div class="hint">${d.expires_at ? "This link works until " + new Date(d.expires_at).toLocaleDateString([], { day: "numeric", month: "long" }) + " · " : ""}Space plays · ← → skip · <a href="#" id="keysl">? shortcuts</a> · drop or paste a photo or video to add it</div>
     </main>
     <aside class="rcol">
       <div class="rhead"><h2>${esc(d.project_name)}</h2><div class="muted small">Pause anywhere and say what to change.</div>
         <div class="rh2"><b>Comments</b><span class="chip" id="ccount">0</span></div>
         <div class="rtools"><input class="in srch" id="csearch" placeholder="Search comments" value="${esc(S.q || "")}" autocomplete="off">
+          <button class="in sortb" id="csort" title="Sort by time in the video or newest first">⇅ ${S.sort === "new" ? "Newest" : "Time"}</button>
           <select class="in fsel" id="cfilter">${[["all", "All"], ["open", "Open"], ["resolved", "Resolved"]].map(([k, l]) => `<option value="${k}" ${S.filter === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
       <div class="side" id="side"></div>
       ${v.status === "approved" ? "" : `<div class="compose" id="compose">
@@ -350,6 +368,13 @@ function render(soft) {
   <div class="decidebar" id="decidebar"></div>`;
   renderTop(); renderSide(); wire(v, prev, keep);
 }
+try { if (localStorage.getItem("fxr-theme") === "light") document.documentElement.classList.add("light"); } catch (e) {}
+function liveC(t) { $$(".c[data-t]").forEach(c => { if (c.dataset.t === "") return; const a = +c.dataset.t; c.classList.toggle("live", t >= a - 0.05 && t < a + 2); }); }
+function shortcuts() {
+  modal(`<h3>Shortcuts</h3><div class="keys">${[["Space", "Play or pause"], ["← →", "Back or forward 1 s (Shift: 5 s)"], [", .", "One frame back or forward"], ["Double-tap", "Skip 5 s on a phone"],
+    ["C", "Write a comment"], ["L", "Play on repeat"], ["M", "Sound on or off"], ["⌘ / Ctrl + Enter", "Send your comment"], ["?", "This list"]].map(([k, d]) => `<div><kbd>${k}</kbd><span>${d}</span></div>`).join("")}</div>
+    <button class="btn go" id="kok">Got it</button>`); $("#kok").onclick = closeModal;
+}
 function nameLine() {
   return (S.name ? `Commenting as <b>${esc(S.name)}</b> · <a href="#" id="chname">Change</a>` : `<a href="#" id="chname">Add your name</a>`) + `<span class="hide-s"> · ⌘ or Ctrl + Enter sends</span>`;
 }
@@ -363,7 +388,8 @@ function renderTop() {
   const latest = d.versions[d.versions.length - 1];
   $("#top").innerHTML = `<div class="logo">▶</div><div class="tbt"><div class="crumb">${d.client ? esc(d.client) + ` <span class="sep">›</span> ` : ""}<b>${esc(d.project_name)}</b></div>
       <div class="sub">${d.versions.length === 1 ? "1 version" : d.versions.length + " versions"} sent to you</div></div>
-    <span class="grow"></span><span class="quiet small hide-s">No sign-in needed</span><button class="btn sm" id="nameBtn">${S.name ? "👤 " + esc(S.name) : "Add your name"}</button>`;
+    <span class="grow"></span><span class="quiet small hide-s">No sign-in needed</span><button class="ib thb" id="themeb" title="Light or dark">${document.documentElement.classList.contains("light") ? "☾" : "☀"}</button><button class="btn sm" id="nameBtn">${S.name ? "👤 " + esc(S.name) : "Add your name"}</button>`;
+  $("#themeb").onclick = () => { const on = document.documentElement.classList.toggle("light"); try { localStorage.setItem("fxr-theme", on ? "light" : "dark"); } catch (e) {} $("#themeb").textContent = on ? "☾" : "☀"; };
   const ct = $("#ctop");
   if (ct) ct.innerHTML = `${d.versions.length > 1 ? `<label class="vpill">◆ <select id="vsel" aria-label="Version">${d.versions.slice().reverse().map(x => `<option value="${x.v}" ${x.v === S.v ? "selected" : ""}>Version ${x.v}${x === latest ? " (newest)" : ""}</option>`).join("")}</select></label>` : `<span class="vpill">◆ Version ${v.v}</span>`}
     <span class="chip ${sc}">${v.status === "approved" ? "✓ " : ""}${st}</span>${latest.v > v.v ? `<button class="btn sm go" id="goNew">Watch Version ${latest.v} (newest)</button>` : ""}
@@ -384,16 +410,16 @@ function threads() {
 }
 function renderSide() {
   const v = S.data.versions.find(x => x.v === S.v), th = threads(), q = (S.q || "").toLowerCase().trim();
-  const shown = th.filter(c => (S.filter === "all" || (S.filter === "open" ? !c.resolved : c.resolved))
+  const shown = (S.sort === "new" ? th.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)) : th).filter(c => (S.filter === "all" || (S.filter === "open" ? !c.resolved : c.resolved))
     && (!q || [c.body, c.author, ...c.replies.map(r => r.body)].join(" ").toLowerCase().includes(q)));
   const cc = $("#ccount"); if (cc) cc.textContent = th.length;
-  const card = c => `<div class="c ${c.resolved ? "res" : ""}" data-id="${c.id}">
+  const card = c => `<div class="c ${c.resolved ? "res" : ""}" data-id="${c.id}" data-t="${c.t ?? ""}">
       <div class="h"><span class="av ${c.author_kind === "editor" ? "ed" : ""}">${esc(initials(c.author))}</span><b class="who">${esc(c.author)}</b>${c.author_kind === "editor" ? `<span class="badge">Editor</span>` : ""}
-        <span class="when">${when(c.created_at)}</span>${c.resolved ? `<span class="chip ok">✓ Resolved</span>` : ""}</div>
+        <span class="when">${when(c.created_at)}</span><button class="rcirc ${c.resolved ? "on" : ""}" data-res="${c.id}" data-on="${c.resolved ? 0 : 1}" title="${c.resolved ? "Resolved. Tap to reopen" : "Mark as resolved"}" aria-label="${c.resolved ? "Reopen" : "Mark as resolved"}">✓</button></div>
       ${c.body || c.t != null ? `<div class="cb">${c.t != null ? `<span class="tm mono" data-t="${c.t}">${fmt(c.t).replace(/\.\d$/, "")}${c.end_t ? "–" + fmt(c.end_t).replace(/\.\d$/, "") : ""}</span>` : `<span class="tm">Whole video</span>`}${esc(c.body)}</div>` : ""}
       ${c.drawing_url ? `<img class="dr" src="${c.drawing_url}" alt="drawing">` : ""}${attHtml(c)}
       ${c.replies.length ? `<div class="reps">${c.replies.map(r => `<div class="rep"><div class="h"><span class="av sm ${r.author_kind === "editor" ? "ed" : ""}">${esc(initials(r.author))}</span><b class="who">${esc(r.author)}</b>${r.author_kind === "editor" ? `<span class="badge">Editor</span>` : ""}<span class="when">${when(r.created_at)}</span></div><div class="cb">${esc(r.body)}</div></div>`).join("")}</div>` : ""}
-      <div class="acts"><button data-reply="${c.id}">Reply</button><button data-res="${c.id}" data-on="${c.resolved ? 0 : 1}">${c.resolved ? "Reopen" : "Resolve"}</button></div>
+      <div class="acts"><button data-reply="${c.id}">Reply</button>${c.resolved ? `<span class="quiet small">Resolved</span>` : ""}</div>
       <div class="rbox" id="rb-${c.id}" hidden><textarea placeholder="Reply…"></textarea><button class="btn sm go" data-send="${c.id}">Send</button></div></div>`;
   $("#side").innerHTML = `<div class="list">${shown.length ? shown.map(card).join("")
     : `<div class="empty" style="padding:24px 12px">${q ? "No comments match that search." : th.length ? "Nothing here." : "No comments yet.<br>Pause the video where you'd like a change and write it below."}</div>`}</div>`;
@@ -415,6 +441,8 @@ function renderSide() {
   ["changes", "changes2"].forEach(id => { const b = $("#" + id); if (b) b.onclick = changesDialog; });
   const cs = $("#csearch"); if (cs && !cs.oninput) cs.oninput = () => { S.q = cs.value; renderSide(); };
   const cf = $("#cfilter"); if (cf) cf.onchange = () => { S.filter = cf.value; renderSide(); };
+  const so = $("#csort"); if (so) so.onclick = () => { S.sort = S.sort === "new" ? "time" : "new"; so.textContent = "⇅ " + (S.sort === "new" ? "Newest" : "Time"); renderSide(); };
+  const vv = $("#vid"); if (vv) liveC(vv.currentTime);
 }
 // add your name from the top bar or the comment box
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("#chname, #nameBtn"); if (t) { e.preventDefault(); changeName(); } });
@@ -463,7 +491,7 @@ function wire(v, prev, keep) {
   const sync = () => { if (!v0) return; v0.playbackRate = vid.playbackRate; if (Math.abs(v0.currentTime - vid.currentTime) > 0.15) v0.currentTime = Math.min(vid.currentTime, v0.duration || 1e9);
     if (vid.paused && !v0.paused) v0.pause(); if (!vid.paused && v0.paused && vid.currentTime < (v0.duration || 0)) v0.play().catch(() => {}); };
   const stage = $(".stage");
-  const paint = () => { const f = vid.currentTime / dur() * 100; $("#fill").style.width = f + "%"; $("#head").style.left = f + "%"; stage.classList.toggle("playing", !vid.paused); stage.classList.toggle("drawing", S.draw);
+  const paint = () => { const f = vid.currentTime / dur() * 100; $("#fill").style.width = f + "%"; $("#head").style.left = f + "%"; stage.classList.toggle("playing", !vid.paused); stage.classList.toggle("drawing", S.draw); liveC(vid.currentTime);
     $("#tm").textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`; if (!S.general) $("#at").textContent = "At " + fmt(vid.currentTime);
     $("#play").textContent = vid.paused ? "▶" : "❚❚"; sync(); };
   ["timeupdate", "play", "pause", "seeked"].forEach(e => vid.addEventListener(e, paint));
@@ -487,6 +515,11 @@ function wire(v, prev, keep) {
   document.onclick = e => { const m = $("#menu"); if (m && !e.target.closest(".more")) m.hidden = true; };
   $$("[data-spd]").forEach(b => b.onclick = () => { S.speed = +b.dataset.spd; vid.playbackRate = S.speed; $$("[data-spd]").forEach(x => x.classList.toggle("on", x === b)); });
   $("#restart").onclick = () => { $("#menu").hidden = true; vid.currentTime = 0; vid.play(); };
+  const SPEEDS = [1, 1.5, 2, 0.5];
+  $("#spdb").onclick = () => { S.speed = SPEEDS[(SPEEDS.indexOf(S.speed) + 1) % SPEEDS.length]; vid.playbackRate = S.speed; $("#spdb").textContent = S.speed + "×"; };
+  $("#loopb").onclick = () => { vid.loop = !vid.loop; $("#loopb").classList.toggle("on", vid.loop); toast(vid.loop ? "Plays on repeat" : "Repeat off"); };
+  $("#volb").onclick = () => { vid.muted = !vid.muted; $("#volb").textContent = vid.muted ? "🔇" : "🔊"; };
+  const kl = $("#keysl"); if (kl) kl.onclick = e => { e.preventDefault(); shortcuts(); };
   const ac = $("#addc"); if (ac) ac.onclick = e => { e.stopPropagation(); vid.pause(); S.general = false; const c = $("#cin"); c.focus({ preventScroll: true }); $("#compose").scrollIntoView({ block: "center", behavior: "smooth" }); };
   const step = n => { vid.pause(); vid.currentTime = Math.max(0, Math.min(dur(), vid.currentTime + n / 30)); paint(); };
 
@@ -557,7 +590,8 @@ function wire(v, prev, keep) {
   renderAtts();
   document.onkeydown = e => { if (e.target.matches("input,textarea,select")) return;
     if (e.key === " ") { e.preventDefault(); toggle(); } else if (e.key === "ArrowLeft") vid.currentTime -= e.shiftKey ? 5 : 1; else if (e.key === "ArrowRight") vid.currentTime += e.shiftKey ? 5 : 1;
-    else if (e.key === ",") step(-1); else if (e.key === ".") step(1); else if (e.key === "c" || e.key === "C") { e.preventDefault(); cin.focus(); } };
+    else if (e.key === ",") step(-1); else if (e.key === ".") step(1); else if ((e.key === "c" || e.key === "C") && cin) { e.preventDefault(); cin.focus(); }
+    else if (e.key === "l" || e.key === "L") $("#loopb").click(); else if (e.key === "m" || e.key === "M") $("#volb").click(); else if (e.key === "?") shortcuts(); };
 }
 function paintStrokes(ctx, w, h) {
   ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "#FF3B30"; ctx.lineWidth = Math.max(3, w * 0.008); ctx.lineCap = ctx.lineJoin = "round";
