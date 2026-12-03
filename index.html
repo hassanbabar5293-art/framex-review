@@ -95,6 +95,24 @@ textarea:focus,.in:focus{border-color:var(--brand)}
 .steps{margin:0;padding-left:22px;display:grid;gap:8px;color:var(--ink2);line-height:20px}
 .decidebar{display:none}
 .filters[hidden]{display:none}
+.lcol{min-width:0}.rcol{min-width:0;display:flex;flex-direction:column;gap:12px}
+@media (min-width:981px){
+  html,body{height:100%;overflow:hidden}
+  #app{height:100vh;display:flex;flex-direction:column}
+  .top{flex:none;padding:10px 20px}
+  #banner .banner{margin:10px 20px 0;padding:9px 14px}
+  .main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:12px 20px 12px;grid-template-columns:minmax(0,1fr) 400px;align-items:stretch}
+  .lcol{display:flex;flex-direction:column;min-height:0}
+  .player{flex:1;min-height:0;display:flex;flex-direction:column;align-self:stretch}
+  .stage{flex:1;min-height:0;display:flex}.stage .pane{flex:1;min-width:0;max-height:none}
+  .stage .pane{overflow:hidden}.stage .pane video{max-height:none;max-width:none}
+  .lcol .foot{padding:8px 0 0}
+  .rcol{gap:0;min-height:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+  .rcol .side{border:0;border-radius:0;background:transparent;flex:1;min-height:0;max-height:none;align-self:stretch}
+  .rcol .compose{border-top:1px solid var(--line);background:var(--raise)}
+  .rcol #decidebox .decide{border-top:1px solid var(--line)}
+}
+@media (max-width:980px){.rcol .compose{order:1;border:1px solid var(--line);border-radius:14px}.rcol .side{order:2}}
 .atts{display:grid;gap:6px}.atts:empty{display:none}
 .att{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .att img,.att .vi{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#000;display:grid;place-items:center;flex:none;font-size:20px}
@@ -116,7 +134,7 @@ video{touch-action:manipulation}
 @media (max-width:980px){.main{grid-template-columns:1fr;padding:12px}
   .decidebar{display:flex;position:sticky;bottom:0;z-index:20;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(20,23,31,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
   .decidebar .btn{flex:1;height:48px;font-size:15px}.decidebar .done{flex:1;height:48px;display:grid;place-items:center;border-radius:10px;background:var(--brandsoft);color:var(--brand);font-weight:700}
-  .side .decide .row{display:none}.ib{min-width:40px;height:40px}.banner{margin:10px 12px 0}.side{max-height:none}.pane,.pane video{max-height:56vh}.top{padding:12px}}
+  #decidebox{display:none}.ib{min-width:40px;height:40px}.banner{margin:10px 12px 0}.side{max-height:none}.pane,.pane video{max-height:56vh}.top{padding:12px}}
 @media (max-width:560px){.stage.two{grid-template-columns:1fr}.ctl .hide-s{display:none}}
 </style>
 </head>
@@ -229,7 +247,7 @@ function render(soft) {
   $("#app").innerHTML = `
   <div class="top" id="top"></div><div id="banner"></div>
   <div class="main">
-    <div class="player">
+    <div class="lcol"><div class="player">
       <div class="stage ${cmp ? "two" : ""}">
         ${cmp ? `<div class="pane"><span class="lbl">Version ${prev.v}</span><video id="vid0" src="${prev.url}" playsinline muted preload="auto"></video></div>` : ""}
         <div class="pane" id="curpane">${cmp ? `<span class="lbl cur">Version ${v.v}</span>` : ""}<video id="vid" data-v="${v.v}" src="${v.url}" playsinline preload="auto"></video><img class="overlay" id="ov" hidden><canvas class="draw ${S.draw ? "on" : ""}" id="cv"></canvas></div>
@@ -246,6 +264,9 @@ function render(soft) {
             ${v.download_url ? `<a class="mi" id="dl" href="${v.download_url}">⬇ Download this version</a>` : ""}
             <button class="mi" id="restart">↺ Watch from the start</button></div></div>
           <button class="ib" id="fs" title="Full screen" aria-label="Full screen">⛶</button></div></div>
+    </div>
+    <div class="foot">You can come back to this link any time. New versions show up here by themselves.</div></div>
+    <div class="rcol"><div class="side" id="side"></div>
       <div class="compose" id="compose">
         <div class="clabel">Leave a comment</div>
         <div class="crow"><button class="at mono ${S.general ? "gen" : ""}" id="at" title="Tap to switch between this moment and the whole video">${S.general ? "Whole video" : "At 0:00.0"}</button>
@@ -254,11 +275,9 @@ function render(soft) {
         <div class="atts" id="atts"></div>
         <textarea id="cin" rows="2" placeholder="${S.general ? "What would you like to change in the whole video?" : "What would you like to change here?"}"></textarea>
         <div class="crow" style="justify-content:flex-end"><span class="quiet small" id="asname" style="margin-right:auto">${S.name ? `Commenting as <b>${esc(S.name)}</b> · <a href="#" id="chname">change</a>` : "Comments go straight to the editor"}</span><button class="btn go" id="post">Send comment</button></div></div>
-    </div>
-    <div class="side" id="side"></div>
+      <div id="decidebox"></div></div>
   </div>
-  <div class="decidebar" id="decidebar"></div>
-  <div class="foot">You can come back to this link any time. New versions show up here by themselves.</div>`;
+  <div class="decidebar" id="decidebar"></div>`;
   renderTop(); renderSide(); wire(v, prev, keep);
 }
 function renderTop() {
@@ -296,6 +315,7 @@ function renderSide() {
       : `<div class="empty" style="padding:20px">${S.filter === "open" ? "No comments yet. Tap <b>+ Comment</b> on the video wherever you'd like a change." : "Nothing here."}</div>`}</div>
     <div class="decide">${v.status === "approved" ? `<div class="chip ok" style="justify-content:center;height:36px;font-size:13px">✓ You approved Version ${v.v}</div>` : `<div class="row"><button class="btn warn" id="changes">Request changes</button><button class="btn go" id="approve">✓ Approve video</button></div>`}
       ${hist.length ? `<div class="hist">${hist.slice().reverse().map(a => `<div>${a.decision === "approved" ? "✓ Approved" : "↺ Changes requested"} by ${esc(a.client_name)} · ${new Date(a.created_at).toLocaleString()}</div>`).join("")}</div>` : ""}</div>`;
+  const dcx = $("#side .decide"), dbx = $("#decidebox"); if (dcx && dbx) { dbx.innerHTML = ""; dbx.appendChild(dcx); }
   $$("[data-f]").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderSide(); });
   $$(".tm").forEach(e => e.onclick = () => { const v2 = $("#vid"); v2.currentTime = +e.dataset.t; v2.pause(); showOverlay(e.closest(".c").dataset.id); });
   $$("[data-reply]").forEach(b => b.onclick = () => { const box = $("#rb-" + b.dataset.reply); box.hidden = !box.hidden; if (!box.hidden) $("textarea", box).focus(); });
@@ -380,6 +400,15 @@ function wire(v, prev, keep) {
   const dl = $("#dl"); if (dl) dl.onclick = () => api("activity", { kind: "downloaded", v: S.v });
   const seek = e => { const r = tl.getBoundingClientRect(); vid.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur(); paint(); };
   tl.onpointerdown = e => { seek(e); tl.setPointerCapture(e.pointerId); tl.onpointermove = seek; }; tl.onpointerup = () => tl.onpointermove = null;
+  // on a computer the video fills its box but keeps its shape (the drawing layer follows it)
+  const wide = matchMedia("(min-width: 981px)");
+  function fitVideo() { [vid, v0].filter(Boolean).forEach(x => {
+      if (!wide.matches || !x.videoWidth) { x.style.width = x.style.height = ""; return; }
+      const pr = x.parentElement.getBoundingClientRect(), ar = x.videoWidth / x.videoHeight;
+      let w = pr.width, h = w / ar; if (h > pr.height) { h = pr.height; w = h * ar; }
+      x.style.width = Math.floor(w) + "px"; x.style.height = Math.floor(h) + "px"; }); }
+  [vid, v0].filter(Boolean).forEach(x => x.addEventListener("loadedmetadata", () => { fitVideo(); fit(); }));
+  addEventListener("resize", () => { fitVideo(); fit(); });
   // drawing: pen strokes stored 0..1
   function fit() { const r = vid.getBoundingClientRect(), pr = vid.parentElement.getBoundingClientRect();
     Object.assign(cv.style, { left: r.left - pr.left + "px", top: r.top - pr.top + "px", width: r.width + "px", height: r.height + "px" });
