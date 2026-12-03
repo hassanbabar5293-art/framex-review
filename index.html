@@ -96,7 +96,7 @@ textarea:focus,.in:focus{border-color:var(--brand)}
 .decidebar{display:none}
 .filters[hidden]{display:none}
 .lcol{min-width:0}.rcol{min-width:0;display:flex;flex-direction:column;gap:12px}
-@media (min-width:981px){
+@media (min-width:761px){
   html,body{height:100%;overflow:hidden}
   #app{height:100vh;display:flex;flex-direction:column}
   .top{flex:none;padding:10px 20px}
@@ -112,7 +112,7 @@ textarea:focus,.in:focus{border-color:var(--brand)}
   .rcol .compose{border-top:1px solid var(--line);background:var(--raise)}
   .rcol #decidebox .decide{border-top:1px solid var(--line)}
 }
-@media (max-width:980px){.rcol .compose{order:1;border:1px solid var(--line);border-radius:14px}.rcol .side{order:2}}
+@media (max-width:760px){.rcol .compose{order:1;border:1px solid var(--line);border-radius:14px}.rcol .side{order:2}}
 .atts{display:grid;gap:6px}.atts:empty{display:none}
 .att{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .att img,.att .vi{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#000;display:grid;place-items:center;flex:none;font-size:20px}
@@ -131,11 +131,73 @@ textarea:focus,.in:focus{border-color:var(--brand)}
 .skipfx{position:absolute;z-index:6;top:50%;transform:translateY(-50%);padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none}.skipfx.on{opacity:1}
 video{touch-action:manipulation}
 .decide .row .btn{font-size:14px}
-@media (max-width:980px){.main{grid-template-columns:1fr;padding:12px}
+@media (max-width:760px){.main{grid-template-columns:1fr;padding:12px}
   .decidebar{display:flex;position:sticky;bottom:0;z-index:20;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(20,23,31,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
   .decidebar .btn{flex:1;height:48px;font-size:15px}.decidebar .done{flex:1;height:48px;display:grid;place-items:center;border-radius:10px;background:var(--brandsoft);color:var(--brand);font-weight:700}
   #decidebox{display:none}.ib{min-width:40px;height:40px}.banner{margin:10px 12px 0}.side{max-height:none}.pane,.pane video{max-height:56vh}.top{padding:12px}}
 @media (max-width:560px){.stage.two{grid-template-columns:1fr}.ctl .hide-s{display:none}}
+
+/* v3: layout like a desk review tool: versions left, video centre, comments right */
+body{background:#0E1016}
+.tb{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line);background:#0E1016}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--brand);color:var(--brandink);display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}
+.tbt{min-width:0}.crumb{font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--ink)}.crumb .sep{color:var(--quiet)}
+.tbt .sub{font-size:11.5px;color:var(--muted)}
+.body2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:12px}
+.body2.hasv{grid-template-columns:230px minmax(0,1fr) 380px}
+.vlist{display:flex;flex-direction:column;gap:2px;overflow:auto;padding:2px}
+.vlh{font-size:12px;color:var(--muted);padding:6px 8px}
+.vli{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;text-align:left;width:100%}.vli:hover{background:rgba(255,255,255,.05)}.vli.on{background:rgba(255,255,255,.09)}
+.vth{width:46px;height:46px;border-radius:8px;overflow:hidden;background:#000;flex:none}.vth video{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
+.vlt{display:grid;gap:2px;min-width:0}.vlt b{font-size:13px}.vlt span{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block}.dot.approved{background:var(--brand)}.dot.changes{background:var(--red)}
+.center{min-width:0;display:flex;flex-direction:column;gap:10px;background:#15181F;border:1px solid var(--line);border-radius:16px;padding:12px}
+.ctop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px}
+.vpill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.08);font-weight:700;font-size:13px}
+.vpill select{background:transparent;border:0;font-weight:700;color:var(--ink);outline:none;cursor:pointer;padding:0}.vpill select option{background:var(--panel)}
+.vnote{max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.center .player{border:0;border-radius:12px;background:#000}
+.bar2{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 10px 0 7px;border:1px solid var(--line);border-radius:26px;background:var(--panel)}
+.pbtn{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#111;display:grid;place-items:center;font-size:13px;flex:none}
+.bar2 .tmc{font-size:12.5px;color:var(--ink2);white-space:nowrap}.bar2 .tl{flex:1;min-width:60px}
+.bar2 .ib{border:0;background:transparent;font-size:16px}.bar2 .menu{bottom:46px}
+.hint{font-size:11.5px;color:var(--quiet);text-align:center}
+.rcol{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;min-width:0}
+.rhead{padding:14px 14px 8px;display:grid;gap:4px;border-bottom:1px solid var(--line)}.rhead h2{margin:0;font-size:17px;line-height:22px}
+.rh2{display:flex;align-items:center;gap:8px;margin-top:8px}.rh2 b{font-size:14px}
+.rtools{display:flex;gap:6px;margin-top:6px}.rtools .srch{height:34px;border-radius:17px;padding:0 14px;flex:1;min-width:0}.rtools .fsel{width:auto;height:34px;border-radius:17px;padding:0 12px}
+.rcol .side{border:0;border-radius:0;background:transparent;max-height:none;min-height:120px;flex:1;align-self:stretch}
+.rcol .list{padding:10px}
+.c{background:#15181F;gap:6px}.c .who{font-size:13px}.c .badge{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--muted)}
+.c .cb{font-size:13px;line-height:19px;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.c .tm{display:inline-block;padding:0 6px;margin-right:6px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--ink2);font-size:11.5px;font-weight:600}.c .tm[data-t]{cursor:pointer}.c .tm[data-t]:hover{background:var(--brandsoft);color:var(--brand)}
+.av.sm{width:22px;height:22px;font-size:9px}.reps .rep{display:grid;gap:3px}
+.rcol .compose{margin:0 10px 0;border:1px solid var(--line2);border-radius:14px;background:var(--bg);padding:8px 10px;gap:6px}
+.rcol .compose:focus-within{border-color:var(--brand)}
+.rcol .compose textarea{border:0;background:transparent;padding:4px 2px;min-height:54px;resize:none}.rcol .compose textarea:focus{border:0}
+.icb{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:15px;color:var(--ink2)}.icb:hover{background:rgba(255,255,255,.07)}.icb.on{background:var(--brandsoft);color:var(--brand)}
+.sm2{height:34px;padding:0 18px;border-radius:17px}
+.cname{padding:6px 14px 0}.cname a{color:var(--brand)}
+#decidebox{padding:10px}
+.apbig{width:100%;height:46px;border-radius:23px;background:#2F6BFF;border-color:#2F6BFF;color:#fff;font-size:14.5px}.apbig:hover{filter:brightness(1.08);border-color:#2F6BFF}
+.apdone{min-height:46px;border-radius:23px;display:grid;place-items:center;background:var(--brandsoft);color:var(--brand);font-weight:700;font-size:13.5px;text-align:center;padding:0 12px}
+.drow{display:flex;align-items:center;gap:6px;margin-top:8px}
+body.dropping::after{content:"Drop to add it to your comment";position:fixed;inset:12px;z-index:90;border:2px dashed var(--brand);border-radius:18px;background:rgba(14,16,22,.8);display:grid;place-items:center;font-size:18px;font-weight:700;color:var(--brand)}
+@media (min-width:761px){
+  html,body{height:100%;overflow:hidden}#app{height:100vh;display:flex;flex-direction:column}
+  .body2{flex:1;min-height:0}.center,.rcol,.vlist{min-height:0}
+  .center .player{flex:1;min-height:0;display:flex;flex-direction:column}
+  .stage{flex:1;min-height:0;display:flex}.stage .pane{flex:1;min-width:0;max-height:none;overflow:hidden}.stage .pane video{max-height:none;max-width:none}
+  .rcol .side{min-height:0;overflow:hidden}
+}
+@media (min-width:761px) and (max-width:1199px){.body2,.body2.hasv{grid-template-columns:minmax(0,1fr) 330px}.vlist{display:none}.vnote{display:none}}
+@media (max-width:760px){
+  .body2,.body2.hasv{grid-template-columns:1fr;padding:8px}.vlist{display:none}.vnote{display:none}
+  .rcol .compose{order:1;margin:10px 10px 0}.rcol .cname{order:2;padding-bottom:8px}.rcol .rhead{order:3;border-top:1px solid var(--line)}.rcol .side{order:4}
+  .hint{display:none}.tb .hide-s{display:none}
+}
+.rcol .compose .crow{flex-wrap:nowrap;gap:4px}.drow .dtx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1199px){.cname .hide-s{display:none}}
 </style>
 </head>
 <body>
@@ -152,7 +214,7 @@ function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("s
 const TOKEN = (location.hash.slice(1) || new URLSearchParams(location.search).get("t") || "").trim();
 const K = "fxr-" + TOKEN.slice(0, 10);
 const S = { pw: sessionStorage.getItem(K + "-pw") || "", name: localStorage.getItem("fxr-name") || "", data: null, v: null, cmp: false, general: false,
-  draw: false, strokes: [], range: null, filter: "open", since: null, played: {}, speed: 1, files: [] };
+  draw: false, strokes: [], range: null, filter: "all", q: "", since: null, played: {}, speed: 1, files: [] };
 
 async function api(action, body = {}) {
   const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -239,15 +301,17 @@ const QUICK = [["👍 Love this", "Love this part"], ["✂ Cut this", "Cut this 
 const initials = s => (s || "?").split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
 function render(soft) {
   const d = S.data, v = d.versions.find(x => x.v === S.v);
-  if (!v) { $("#app").innerHTML = `<div class="top"><div><h1>${esc(d.project_name)}</h1><div class="sub">${esc(d.client)}</div></div></div><div class="empty">No version has been shared yet. This page updates by itself when it is.</div>`; return; }
+  if (!v) { $("#app").innerHTML = `<header class="tb"><div class="logo">▶</div><div class="tbt"><div class="crumb"><b>${esc(d.project_name)}</b></div><div class="sub">${esc(d.client)}</div></div></header><div class="empty">No version has been shared yet. This page updates by itself when it is.</div>`; return; }
   const prev = d.versions.filter(x => x.v < v.v).pop(), cmp = S.cmp && prev;
   const vid = $("#vid"), keep = vid && soft && +vid.dataset.v === v.v ? { t: vid.currentTime, paused: vid.paused } : null;
   if (soft && vid && +vid.dataset.v === v.v && !!$("#vid0") === !!cmp) { renderSide(); renderMarkers(); renderTop(); return; }
-  const [st, sc] = STATUS[v.status] || STATUS.pending;
   $("#app").innerHTML = `
-  <div class="top" id="top"></div><div id="banner"></div>
-  <div class="main">
-    <div class="lcol"><div class="player">
+  <header class="tb" id="top"></header>
+  <div class="body2 ${d.versions.length > 1 ? "hasv" : ""}">
+    ${d.versions.length > 1 ? `<aside class="vlist" id="vlist"></aside>` : ""}
+    <main class="center">
+      <div class="ctop" id="ctop"></div>
+      <div class="player">
       <div class="stage ${cmp ? "two" : ""}">
         ${cmp ? `<div class="pane"><span class="lbl">Version ${prev.v}</span><video id="vid0" src="${prev.url}" playsinline muted preload="auto"></video></div>` : ""}
         <div class="pane" id="curpane">${cmp ? `<span class="lbl cur">Version ${v.v}</span>` : ""}<video id="vid" data-v="${v.v}" src="${v.url}" playsinline preload="auto"></video><img class="overlay" id="ov" hidden><canvas class="draw ${S.draw ? "on" : ""}" id="cv"></canvas></div>
@@ -255,43 +319,63 @@ function render(soft) {
         <div class="skipfx" id="skipfx"></div>
         <div class="endsc" id="endsc" hidden><b>Done watching?</b><div class="row">${v.status === "approved" ? "" : `<button class="btn go" id="endApprove">✓ Approve video</button><button class="btn warn" id="endChanges">Request changes</button>`}<button class="btn" id="endAgain">↺ Watch again</button></div></div>
         ${v.status === "approved" ? "" : `<button class="addc" id="addc">+ Comment</button>`}
-      </div>
-      <div class="bar"><div class="tl" id="tl"><div class="track"></div><div class="fill" id="fill"></div><div id="mks"></div><div class="head" id="head"></div></div>
-        <div class="ctl"><button class="ib" id="play" aria-label="Play">▶</button><span class="mono quiet" id="tm" style="font-size:12px">0:00.0</span><span class="grow"></span>
-          <div class="more"><button class="ib" id="moreb" aria-haspopup="true">More ▾</button><div class="menu" id="menu" hidden>
-            <div class="mlabel">Speed</div><div class="mrow">${[0.5, 1, 1.5, 2].map(s => `<button data-spd="${s}" class="${s === S.speed ? "on" : ""}">${s}×</button>`).join("")}</div>
-            ${prev ? `<button class="mi" id="cmp">${S.cmp ? "✓ Comparing with Version " + prev.v : "Compare with Version " + prev.v}</button>` : ""}
-            ${v.download_url ? `<a class="mi" id="dl" href="${v.download_url}">⬇ Download this version</a>` : ""}
-            <button class="mi" id="restart">↺ Watch from the start</button></div></div>
-          <button class="ib" id="fs" title="Full screen" aria-label="Full screen">⛶</button></div></div>
-    </div>
-    <div class="foot">You can come back to this link any time. New versions show up here by themselves.</div></div>
-    <div class="rcol"><div class="side" id="side"></div>
-      <div class="compose" id="compose">
-        <div class="clabel">Leave a comment</div>
-        <div class="crow"><button class="at mono ${S.general ? "gen" : ""}" id="at" title="Tap to switch between this moment and the whole video">${S.general ? "Whole video" : "At 0:00.0"}</button>
-          <button class="btn sm ${S.draw ? "go" : ""}" id="drawb">${S.draw ? "✓ Drawing" : "✎ Draw"}</button>${SPEECH ? `<button class="btn sm" id="micb">🎤 Speak</button>` : ""}<button class="btn sm" id="attb">📎 Photo or video</button><input type="file" id="attin" accept="image/*,video/*,.heic,.heif,.mov" multiple hidden>
-          ${S.strokes.length ? `<button class="btn sm" id="clr">Clear drawing</button>` : ""}</div>
+      </div></div>
+      <div class="bar2"><button class="pbtn" id="play" aria-label="Play">▶</button><span class="mono tmc" id="tm">0:00.0</span>
+        <div class="tl" id="tl"><div class="track"></div><div class="fill" id="fill"></div><div id="mks"></div><div class="head" id="head"></div></div>
+        <div class="more"><button class="ib" id="moreb" aria-haspopup="true" title="Speed, compare, download">⋯</button><div class="menu" id="menu" hidden>
+          <div class="mlabel">Speed</div><div class="mrow">${[0.5, 1, 1.5, 2].map(s => `<button data-spd="${s}" class="${s === S.speed ? "on" : ""}">${s}×</button>`).join("")}</div>
+          ${prev ? `<button class="mi" id="cmp">${S.cmp ? "✓ Comparing with Version " + prev.v : "Compare with Version " + prev.v}</button>` : ""}
+          ${v.download_url ? `<a class="mi" id="dl" href="${v.download_url}">⬇ Download this version</a>` : ""}
+          <button class="mi" id="restart">↺ Watch from the start</button></div></div>
+        <button class="ib" id="fs" title="Full screen" aria-label="Full screen">⛶</button></div>
+      <div class="hint">Space plays · double-tap the video to skip 5 s · drop or paste a photo or video anywhere to add it</div>
+    </main>
+    <aside class="rcol">
+      <div class="rhead"><h2>${esc(d.project_name)}</h2><div class="muted small">Pause anywhere and say what to change.</div>
+        <div class="rh2"><b>Comments</b><span class="chip" id="ccount">0</span></div>
+        <div class="rtools"><input class="in srch" id="csearch" placeholder="Search comments" value="${esc(S.q || "")}" autocomplete="off">
+          <select class="in fsel" id="cfilter">${[["all", "All"], ["open", "Open"], ["resolved", "Resolved"]].map(([k, l]) => `<option value="${k}" ${S.filter === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+      <div class="side" id="side"></div>
+      ${v.status === "approved" ? "" : `<div class="compose" id="compose">
         <div class="atts" id="atts"></div>
-        <textarea id="cin" rows="2" placeholder="${S.general ? "What would you like to change in the whole video?" : "What would you like to change here?"}"></textarea>
-        <div class="crow" style="justify-content:flex-end"><span class="quiet small" id="asname" style="margin-right:auto">${S.name ? `Commenting as <b>${esc(S.name)}</b> · <a href="#" id="chname">change</a>` : "Comments go straight to the editor"}</span><button class="btn go" id="post">Send comment</button></div></div>
-      <div id="decidebox"></div></div>
+        <textarea id="cin" rows="3" placeholder="${S.general ? "Feedback about the whole video…" : "Leave your feedback…"}"></textarea>
+        <div class="crow"><button class="at mono ${S.general ? "gen" : ""}" id="at" title="Tap to switch between this moment and the whole video">${S.general ? "Whole video" : "At 0:00.0"}</button>
+          <button class="icb ${S.draw ? "on" : ""}" id="drawb" title="Draw on the video">✎</button><button class="icb" id="attb" title="Add a photo or video">📎</button>${SPEECH ? `<button class="icb" id="micb" title="Speak your comment">🎤</button>` : ""}
+          ${S.strokes.length ? `<button class="btn sm" id="clr">Clear drawing</button>` : ""}<span class="grow"></span><button class="btn go sm2" id="post">Send</button></div>
+        <input type="file" id="attin" accept="image/*,video/*,.heic,.heif,.mov" multiple hidden></div>
+      <div class="cname small quiet" id="asname">${nameLine()}</div>`}
+      <div id="decidebox"></div>
+    </aside>
   </div>
   <div class="decidebar" id="decidebar"></div>`;
   renderTop(); renderSide(); wire(v, prev, keep);
 }
+function nameLine() {
+  return (S.name ? `Commenting as <b>${esc(S.name)}</b> · <a href="#" id="chname">Change</a>` : `<a href="#" id="chname">Add your name</a>`) + `<span class="hide-s"> · ⌘ or Ctrl + Enter sends</span>`;
+}
+async function changeName() {
+  const old = S.name; S.name = ""; const n = await askName();
+  if (!n) { S.name = old; return; }
+  renderTop(); const a = $("#asname"); if (a) a.innerHTML = nameLine(); toast("Name saved");
+}
 function renderTop() {
   const d = S.data, v = d.versions.find(x => x.v === S.v), [st, sc] = STATUS[v.status] || STATUS.pending;
   const latest = d.versions[d.versions.length - 1];
-  $("#top").innerHTML = `<div><h1>${esc(d.project_name)}</h1><div class="sub">${esc(d.client)}${v.note ? " · Version " + v.v + ": " + esc(v.note) : ""}</div></div><span class="chip ${sc}">${v.status === "approved" ? "✓ " : ""}${st}</span><span class="grow"></span>
-    ${d.versions.length > 1 ? `<div class="vers">${d.versions.map(x => `<button data-v="${x.v}" class="${x.v === S.v ? "on" : ""}"><i class="${x.status}"></i>Version ${x.v}${x === latest ? " · newest" : ""}</button>`).join("")}</div>` : ""}`;
-  $$(".vers button").forEach(b => b.onclick = () => { S.v = +b.dataset.v; S.cmp = false; S.strokes = []; S.draw = false; render(); });
-  const bn = $("#banner");
-  if (bn) bn.innerHTML = latest.v > v.v ? `<div class="banner newv">✨ <b>A newer version is ready: Version ${latest.v}.</b><span class="grow"></span><button class="btn sm go" id="goNew">Watch Version ${latest.v}</button></div>`
-    : v.status === "approved" ? `<div class="banner approved">✓ <b>You approved Version ${v.v}.</b> Thank you! The editor has been told.</div>`
-    : v.status === "changes" ? `<div class="banner changes">↺ <b>You asked for changes.</b> The editor is on it. The new version shows up here as soon as it's ready.</div>`
-    : `<div class="banner pending">▶ <b>Version ${v.v} is waiting for your review.</b> Comment where you'd like changes, then approve or request changes.</div>`;
-  const gn = $("#goNew"); if (gn) gn.onclick = () => { S.v = latest.v; S.cmp = false; S.strokes = []; S.draw = false; render(); };
+  $("#top").innerHTML = `<div class="logo">▶</div><div class="tbt"><div class="crumb">${d.client ? esc(d.client) + ` <span class="sep">›</span> ` : ""}<b>${esc(d.project_name)}</b></div>
+      <div class="sub">${d.versions.length === 1 ? "1 version" : d.versions.length + " versions"} sent to you</div></div>
+    <span class="grow"></span><span class="quiet small hide-s">No sign-in needed</span><button class="btn sm" id="nameBtn">${S.name ? "👤 " + esc(S.name) : "Add your name"}</button>`;
+  const ct = $("#ctop");
+  if (ct) ct.innerHTML = `${d.versions.length > 1 ? `<label class="vpill">◆ <select id="vsel" aria-label="Version">${d.versions.slice().reverse().map(x => `<option value="${x.v}" ${x.v === S.v ? "selected" : ""}>Version ${x.v}${x === latest ? " (newest)" : ""}</option>`).join("")}</select></label>` : `<span class="vpill">◆ Version ${v.v}</span>`}
+    <span class="chip ${sc}">${v.status === "approved" ? "✓ " : ""}${st}</span>${latest.v > v.v ? `<button class="btn sm go" id="goNew">Watch Version ${latest.v} (newest)</button>` : ""}
+    <span class="grow"></span>${v.note ? `<span class="quiet small vnote" title="${esc(v.note)}">New in this version: ${esc(v.note)}</span>` : ""}`;
+  const vl = $("#vlist");
+  if (vl) vl.innerHTML = `<div class="vlh">Sent to you</div>` + d.versions.slice().reverse().map(x => `<button class="vli ${x.v === S.v ? "on" : ""}" data-v="${x.v}">
+      <span class="vth"><video src="${x.url}#t=1" preload="metadata" muted playsinline tabindex="-1"></video></span>
+      <span class="vlt"><b>Version ${x.v}${x === latest ? " · newest" : ""}</b><span><i class="dot ${x.status}"></i>${(STATUS[x.status] || STATUS.pending)[0]}</span></span></button>`).join("");
+  const go = n => { S.v = n; S.cmp = false; S.strokes = []; S.draw = false; render(); };
+  $$(".vli").forEach(b => b.onclick = () => go(+b.dataset.v));
+  const vs = $("#vsel"); if (vs) vs.onchange = () => go(+vs.value);
+  const gn = $("#goNew"); if (gn) gn.onclick = () => go(latest.v);
 }
 function threads() {
   const all = S.data.comments.filter(c => c.v === S.v), roots = all.filter(c => !c.parent_id);
@@ -299,25 +383,26 @@ function threads() {
     .sort((a, b) => (a.t ?? -1) - (b.t ?? -1) || a.created_at.localeCompare(b.created_at));
 }
 function renderSide() {
-  const v = S.data.versions.find(x => x.v === S.v), th = threads();
-  const shown = th.filter(c => S.filter === "all" || (S.filter === "open" ? !c.resolved : c.resolved));
-  const hist = S.data.approvals.filter(a => a.v === S.v);
-  $("#side").innerHTML = `<div class="sh"><b>Comments on Version ${v.v}</b><span class="chip">${th.length}</span></div>
-    ${th.some(c => c.resolved) ? "" : "<!-- -->"}<div class="filters" ${th.some(c => c.resolved) ? "" : "hidden"}>${[["open", "Open"], ["resolved", "Resolved"], ["all", "All"]].map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? "on" : ""}">${l} ${th.filter(c => k === "all" || (k === "open" ? !c.resolved : c.resolved)).length}</button>`).join("")}</div>
-    <div class="list">${shown.length ? shown.map(c => `<div class="c ${c.resolved ? "res" : ""}" data-id="${c.id}">
-        <div class="h"><span class="av ${c.author_kind === "editor" ? "ed" : ""}">${esc(initials(c.author))}</span><span class="who ${c.author_kind === "editor" ? "ed" : ""}">${esc(c.author)}${c.author_kind === "editor" ? " · editor" : ""}</span>
-          ${c.t != null ? `<span class="tm mono" data-t="${c.t}">${fmt(c.t)}${c.end_t ? " → " + fmt(c.end_t) : ""}</span>` : `<span class="chip">Whole video</span>`}
-          ${c.resolved ? `<span class="chip ok">Resolved</span>` : ""}<span class="when">${when(c.created_at)}</span></div>
-        ${c.body ? `<div class="txt">${esc(c.body)}</div>` : ""}${c.drawing_url ? `<img class="dr" src="${c.drawing_url}" alt="drawing">` : ""}${attHtml(c)}
-        ${c.replies.length ? `<div class="reps">${c.replies.map(r => `<div class="rep"><b class="${r.author_kind === "editor" ? "ed" : ""}">${esc(r.author)}</b> <span>${esc(r.body)}</span> <span class="quiet" style="font-size:11px">${when(r.created_at)}</span></div>`).join("")}</div>` : ""}
-        <div class="acts"><button data-reply="${c.id}">Reply</button><button data-res="${c.id}" data-on="${c.resolved ? 0 : 1}">${c.resolved ? "Reopen" : "Resolve"}</button></div>
-        <div class="rbox" id="rb-${c.id}" hidden><textarea placeholder="Reply…"></textarea><button class="btn sm go" data-send="${c.id}">Send</button></div></div>`).join("")
-      : `<div class="empty" style="padding:20px">${S.filter === "open" ? "No comments yet. Tap <b>+ Comment</b> on the video wherever you'd like a change." : "Nothing here."}</div>`}</div>
-    <div class="decide">${v.status === "approved" ? `<div class="chip ok" style="justify-content:center;height:36px;font-size:13px">✓ You approved Version ${v.v}</div>` : `<div class="row"><button class="btn warn" id="changes">Request changes</button><button class="btn go" id="approve">✓ Approve video</button></div>`}
-      ${hist.length ? `<div class="hist">${hist.slice().reverse().map(a => `<div>${a.decision === "approved" ? "✓ Approved" : "↺ Changes requested"} by ${esc(a.client_name)} · ${new Date(a.created_at).toLocaleString()}</div>`).join("")}</div>` : ""}</div>`;
-  const dcx = $("#side .decide"), dbx = $("#decidebox"); if (dcx && dbx) { dbx.innerHTML = ""; dbx.appendChild(dcx); }
-  $$("[data-f]").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderSide(); });
-  $$(".tm").forEach(e => e.onclick = () => { const v2 = $("#vid"); v2.currentTime = +e.dataset.t; v2.pause(); showOverlay(e.closest(".c").dataset.id); });
+  const v = S.data.versions.find(x => x.v === S.v), th = threads(), q = (S.q || "").toLowerCase().trim();
+  const shown = th.filter(c => (S.filter === "all" || (S.filter === "open" ? !c.resolved : c.resolved))
+    && (!q || [c.body, c.author, ...c.replies.map(r => r.body)].join(" ").toLowerCase().includes(q)));
+  const cc = $("#ccount"); if (cc) cc.textContent = th.length;
+  const card = c => `<div class="c ${c.resolved ? "res" : ""}" data-id="${c.id}">
+      <div class="h"><span class="av ${c.author_kind === "editor" ? "ed" : ""}">${esc(initials(c.author))}</span><b class="who">${esc(c.author)}</b>${c.author_kind === "editor" ? `<span class="badge">Editor</span>` : ""}
+        <span class="when">${when(c.created_at)}</span>${c.resolved ? `<span class="chip ok">✓ Resolved</span>` : ""}</div>
+      ${c.body || c.t != null ? `<div class="cb">${c.t != null ? `<span class="tm mono" data-t="${c.t}">${fmt(c.t).replace(/\.\d$/, "")}${c.end_t ? "–" + fmt(c.end_t).replace(/\.\d$/, "") : ""}</span>` : `<span class="tm">Whole video</span>`}${esc(c.body)}</div>` : ""}
+      ${c.drawing_url ? `<img class="dr" src="${c.drawing_url}" alt="drawing">` : ""}${attHtml(c)}
+      ${c.replies.length ? `<div class="reps">${c.replies.map(r => `<div class="rep"><div class="h"><span class="av sm ${r.author_kind === "editor" ? "ed" : ""}">${esc(initials(r.author))}</span><b class="who">${esc(r.author)}</b>${r.author_kind === "editor" ? `<span class="badge">Editor</span>` : ""}<span class="when">${when(r.created_at)}</span></div><div class="cb">${esc(r.body)}</div></div>`).join("")}</div>` : ""}
+      <div class="acts"><button data-reply="${c.id}">Reply</button><button data-res="${c.id}" data-on="${c.resolved ? 0 : 1}">${c.resolved ? "Reopen" : "Resolve"}</button></div>
+      <div class="rbox" id="rb-${c.id}" hidden><textarea placeholder="Reply…"></textarea><button class="btn sm go" data-send="${c.id}">Send</button></div></div>`;
+  $("#side").innerHTML = `<div class="list">${shown.length ? shown.map(card).join("")
+    : `<div class="empty" style="padding:24px 12px">${q ? "No comments match that search." : th.length ? "Nothing here." : "No comments yet.<br>Pause the video where you'd like a change and write it below."}</div>`}</div>`;
+  const hist = S.data.approvals.slice().sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const db0 = $("#decidebox");
+  if (db0) db0.innerHTML = (v.status === "approved" ? `<div class="apdone">✓ You approved Version ${v.v}. Thank you!</div>` : `<button class="btn apbig" id="approve">✓ Approve version ${v.v}</button>`)
+    + `<div class="drow"><span class="quiet small dtx">${hist ? (hist.decision === "approved" ? `Version ${hist.v} was approved` : `Changes asked on Version ${hist.v}`) : ""}</span><span class="grow"></span>
+      ${v.status === "approved" ? "" : `<button class="btn sm warn" id="changes">Request changes</button>`}${v.download_url ? `<a class="btn sm" href="${v.download_url}">⬇ Download</a>` : ""}</div>`;
+  $$(".tm[data-t]").forEach(e => e.onclick = () => { const v2 = $("#vid"); v2.currentTime = +e.dataset.t; v2.pause(); showOverlay(e.closest(".c").dataset.id); });
   $$("[data-reply]").forEach(b => b.onclick = () => { const box = $("#rb-" + b.dataset.reply); box.hidden = !box.hidden; if (!box.hidden) $("textarea", box).focus(); });
   $$("[data-send]").forEach(b => b.onclick = async () => { const box = $("#rb-" + b.dataset.send), t = $("textarea", box).value.trim(); if (!t) return;
     if (!(await askName())) return; b.disabled = true; const r = await api("comment", { v: S.v, body: t, parent_id: b.dataset.send });
@@ -325,10 +410,20 @@ function renderSide() {
   $$("[data-res]").forEach(b => b.onclick = async () => { if (!(await askName())) return; const on = b.dataset.on === "1"; const r = await api("resolve", { id: b.dataset.res, resolved: on });
     if (r.ok) { const c = S.data.comments.find(x => x.id === b.dataset.res); c.resolved = on; renderSide(); renderMarkers(); } });
   const db = $("#decidebar");
-  if (db) db.innerHTML = v.status === "approved" ? `<div class="done">✓ You approved Version ${v.v}</div>` : `<button class="btn warn" id="changes2">Request changes</button><button class="btn go" id="approve2">✓ Approve video</button>`;
+  if (db) db.innerHTML = v.status === "approved" ? `<div class="done">✓ You approved Version ${v.v}</div>` : `<button class="btn warn" id="changes2">Request changes</button><button class="btn go" id="approve2">✓ Approve</button>`;
   ["approve", "approve2"].forEach(id => { const b = $("#" + id); if (b) b.onclick = approveDialog; });
   ["changes", "changes2"].forEach(id => { const b = $("#" + id); if (b) b.onclick = changesDialog; });
+  const cs = $("#csearch"); if (cs && !cs.oninput) cs.oninput = () => { S.q = cs.value; renderSide(); };
+  const cf = $("#cfilter"); if (cf) cf.onchange = () => { S.filter = cf.value; renderSide(); };
 }
+// add your name from the top bar or the comment box
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("#chname, #nameBtn"); if (t) { e.preventDefault(); changeName(); } });
+// drop or paste a photo or video anywhere to add it to the comment
+function addFiles(list) { const inp = $("#attin"); if (!inp || !list || !list.length) return; const dt = new DataTransfer(); [...list].forEach(f => dt.items.add(f)); inp.files = dt.files; inp.dispatchEvent(new Event("change")); }
+document.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); document.body.classList.add("dropping"); } });
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("dropping"); });
+document.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); document.body.classList.remove("dropping"); addFiles(e.dataTransfer.files); } });
+document.addEventListener("paste", e => { const fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length) { e.preventDefault(); addFiles(fs); } });
 function showOverlay(id) {
   const c = S.data.comments.find(x => x.id === id), ov = $("#ov"), v = $("#vid");
   if (!c || !c.drawing_url) { ov.hidden = true; return; }
@@ -401,7 +496,7 @@ function wire(v, prev, keep) {
   const seek = e => { const r = tl.getBoundingClientRect(); vid.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur(); paint(); };
   tl.onpointerdown = e => { seek(e); tl.setPointerCapture(e.pointerId); tl.onpointermove = seek; }; tl.onpointerup = () => tl.onpointermove = null;
   // on a computer the video fills its box but keeps its shape (the drawing layer follows it)
-  const wide = matchMedia("(min-width: 981px)");
+  const wide = matchMedia("(min-width: 761px)");
   function fitVideo() { [vid, v0].filter(Boolean).forEach(x => {
       if (!wide.matches || !x.videoWidth) { x.style.width = x.style.height = ""; return; }
       const pr = x.parentElement.getBoundingClientRect(), ar = x.videoWidth / x.videoHeight;
@@ -429,10 +524,9 @@ function wire(v, prev, keep) {
     const before = cin.value ? cin.value.replace(/\s*$/, " ") : "";
     rec.onresult = ev => { let said = ""; for (const x of ev.results) said += x[0].transcript; cin.value = before + said; };
     rec.onerror = ev => toast(ev.error === "not-allowed" ? "Allow the microphone to speak your comment" : "Couldn't hear that. Try again");
-    rec.onend = () => { rec = null; mb.textContent = "🎤 Speak"; mb.classList.remove("go"); };
-    rec.start(); mb.textContent = "■ Stop"; mb.classList.add("go"); toast("Listening… say your comment"); };
-  const chn = $("#chname"); if (chn) chn.onclick = async e => { e.preventDefault(); const old = S.name; S.name = ""; const n = await askName();
-    if (!n) { S.name = old; return; } $("#asname").innerHTML = `Commenting as <b>${esc(n)}</b>`; toast("Name changed"); };
+    rec.onend = () => { rec = null; mb.textContent = "🎤"; mb.classList.remove("on"); };
+    rec.start(); mb.textContent = "■"; mb.classList.add("on"); toast("Listening… say your comment"); };
+
   const clr = $("#clr"); if (clr) clr.onclick = () => { S.strokes = []; render(); };
   $("#at").onclick = () => { S.general = !S.general; render(); };
   const cin = $("#cin"); cin.onfocus = () => vid.pause();
