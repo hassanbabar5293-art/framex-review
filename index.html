@@ -212,7 +212,6 @@ function render(soft) {
         <div class="crow"><button class="at mono ${S.general ? "gen" : ""}" id="at" title="Tap to switch between this moment and the whole video">${S.general ? "Whole video" : "0:00.0"}</button>
           <button class="btn sm ${S.draw ? "go" : ""}" id="drawb">✎ Draw</button><button class="btn sm ${S.range != null ? "go" : ""}" id="rangeb">${S.range != null ? "From " + fmt(S.range) : "↔ Range"}</button>
           ${S.strokes.length ? `<button class="btn sm" id="clr">Clear drawing</button>` : ""}<span class="quiet" style="font-size:12px">${S.general ? "About the whole video" : "Pause where you want a change"}</span></div>
-        <div class="quick">${QUICK.map(([l, tx], i) => `<button data-q="${i}" data-tx="${esc(tx)}">${l}</button>`).join("")}</div>
         <textarea id="cin" rows="2" placeholder="${S.general ? "What would you like to change in the whole video?" : "What would you like to change here?"}"></textarea>
         <div class="crow" style="justify-content:flex-end"><span class="quiet" style="font-size:12px;margin-right:auto">Your comment goes straight to the editor</span><button class="btn go" id="post">Send comment</button></div></div>
     </div>
