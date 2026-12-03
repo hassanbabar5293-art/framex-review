@@ -94,6 +94,15 @@ textarea:focus,.in:focus{border-color:var(--brand)}
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(255,255,255,.1);flex:none}.av.ed{background:var(--brandsoft);color:var(--brand)}
 .steps{margin:0;padding-left:22px;display:grid;gap:8px;color:var(--ink2);line-height:20px}
 .decidebar{display:none}
+.filters[hidden]{display:none}.small{font-size:12px}.small a{color:var(--brand)}
+.more{position:relative}.menu{position:absolute;right:0;bottom:44px;z-index:30;min-width:230px;padding:8px;border-radius:12px;background:var(--raise);border:1px solid var(--line2);box-shadow:0 12px 32px rgba(0,0,0,.55);display:grid;gap:4px}
+.menu[hidden]{display:none}.mlabel{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px}
+.mrow{display:flex;gap:4px}.mrow button{flex:1;height:34px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:12.5px}.mrow button.on{background:var(--brand);color:var(--brandink)}
+.mi{display:block;text-align:left;padding:10px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none}.mi:hover{background:rgba(255,255,255,.07)}
+.endsc{position:absolute;inset:0;z-index:7;display:grid;place-items:center;align-content:center;gap:14px;background:rgba(6,8,11,.8);backdrop-filter:blur(4px);text-align:center;padding:16px}
+.endsc[hidden]{display:none}.endsc b{font-size:19px}.endsc .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.endsc .btn{height:46px;font-size:14px}
+.skipfx{position:absolute;z-index:6;top:50%;transform:translateY(-50%);padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none}.skipfx.on{opacity:1}
+video{touch-action:manipulation}
 .decide .row .btn{font-size:14px}
 @media (max-width:980px){.main{grid-template-columns:1fr;padding:12px}
   .decidebar{display:flex;position:sticky;bottom:0;z-index:20;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(20,23,31,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
@@ -180,6 +189,8 @@ async function poll() {
 }
 
 const STATUS = { pending: ["Waiting for your review", "amber"], approved: ["Approved", "ok"], changes: ["Changes requested", "red"] };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, SPEECH = !!SR;
+window.addEventListener("beforeunload", e => { const c = document.getElementById("cin"); if (c && c.value.trim()) { e.preventDefault(); e.returnValue = ""; } });
 const QUICK = [["👍 Love this", "Love this part"], ["✂ Cut this", "Cut this part"], ["🔤 Change the text", "Change the text here: "], ["🔊 Sound", "Sound issue here: "],
   ["🎵 Music", "Change the music here"], ["🎨 Colour", "The colour looks off here"], ["❓ Question", "Question: "]];
 const initials = s => (s || "?").split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
@@ -198,22 +209,25 @@ function render(soft) {
         ${cmp ? `<div class="pane"><span class="lbl">Version ${prev.v}</span><video id="vid0" src="${prev.url}" playsinline muted preload="auto"></video></div>` : ""}
         <div class="pane" id="curpane">${cmp ? `<span class="lbl cur">Version ${v.v}</span>` : ""}<video id="vid" data-v="${v.v}" src="${v.url}" playsinline preload="auto"></video><img class="overlay" id="ov" hidden><canvas class="draw ${S.draw ? "on" : ""}" id="cv"></canvas></div>
         <button class="bigplay" id="bigplay" aria-label="Play">▶</button>
+        <div class="skipfx" id="skipfx"></div>
+        <div class="endsc" id="endsc" hidden><b>Done watching?</b><div class="row">${v.status === "approved" ? "" : `<button class="btn go" id="endApprove">✓ Approve video</button><button class="btn warn" id="endChanges">Request changes</button>`}<button class="btn" id="endAgain">↺ Watch again</button></div></div>
         ${v.status === "approved" ? "" : `<button class="addc" id="addc">+ Comment</button>`}
       </div>
       <div class="bar"><div class="tl" id="tl"><div class="track"></div><div class="fill" id="fill"></div><div id="mks"></div><div class="head" id="head"></div></div>
-        <div class="ctl"><button class="ib" id="play">▶</button><button class="ib hide-s" id="back">‹</button><button class="ib hide-s" id="fwd">›</button>
-          <span class="mono quiet" id="tm" style="font-size:12px">0:00.0</span><span class="grow"></span>
-          <select class="ib" id="spd">${[0.5, 1, 1.5, 2].map(s => `<option value="${s}" ${s === S.speed ? "selected" : ""}>${s}×</option>`).join("")}</select>
-          ${prev ? `<button class="ib ${S.cmp ? "on" : ""}" id="cmp">Compare</button>` : ""}
-          ${v.download_url ? `<a class="ib" id="dl" href="${v.download_url}" title="Download V${v.v}">⬇</a>` : ""}
-          <button class="ib" id="fs" title="Fullscreen">⛶</button></div></div>
+        <div class="ctl"><button class="ib" id="play" aria-label="Play">▶</button><span class="mono quiet" id="tm" style="font-size:12px">0:00.0</span><span class="grow"></span>
+          <div class="more"><button class="ib" id="moreb" aria-haspopup="true">More ▾</button><div class="menu" id="menu" hidden>
+            <div class="mlabel">Speed</div><div class="mrow">${[0.5, 1, 1.5, 2].map(s => `<button data-spd="${s}" class="${s === S.speed ? "on" : ""}">${s}×</button>`).join("")}</div>
+            ${prev ? `<button class="mi" id="cmp">${S.cmp ? "✓ Comparing with Version " + prev.v : "Compare with Version " + prev.v}</button>` : ""}
+            ${v.download_url ? `<a class="mi" id="dl" href="${v.download_url}">⬇ Download this version</a>` : ""}
+            <button class="mi" id="restart">↺ Watch from the start</button></div></div>
+          <button class="ib" id="fs" title="Full screen" aria-label="Full screen">⛶</button></div></div>
       <div class="compose" id="compose">
         <div class="clabel">Leave a comment</div>
-        <div class="crow"><button class="at mono ${S.general ? "gen" : ""}" id="at" title="Tap to switch between this moment and the whole video">${S.general ? "Whole video" : "0:00.0"}</button>
-          <button class="btn sm ${S.draw ? "go" : ""}" id="drawb">✎ Draw</button><button class="btn sm ${S.range != null ? "go" : ""}" id="rangeb">${S.range != null ? "From " + fmt(S.range) : "↔ Range"}</button>
-          ${S.strokes.length ? `<button class="btn sm" id="clr">Clear drawing</button>` : ""}<span class="quiet" style="font-size:12px">${S.general ? "About the whole video" : "Pause where you want a change"}</span></div>
+        <div class="crow"><button class="at mono ${S.general ? "gen" : ""}" id="at" title="Tap to switch between this moment and the whole video">${S.general ? "Whole video" : "At 0:00.0"}</button>
+          <button class="btn sm ${S.draw ? "go" : ""}" id="drawb">${S.draw ? "✓ Drawing" : "✎ Draw"}</button>${SPEECH ? `<button class="btn sm" id="micb">🎤 Speak</button>` : ""}
+          ${S.strokes.length ? `<button class="btn sm" id="clr">Clear drawing</button>` : ""}</div>
         <textarea id="cin" rows="2" placeholder="${S.general ? "What would you like to change in the whole video?" : "What would you like to change here?"}"></textarea>
-        <div class="crow" style="justify-content:flex-end"><span class="quiet" style="font-size:12px;margin-right:auto">Your comment goes straight to the editor</span><button class="btn go" id="post">Send comment</button></div></div>
+        <div class="crow" style="justify-content:flex-end"><span class="quiet small" id="asname" style="margin-right:auto">${S.name ? `Commenting as <b>${esc(S.name)}</b> · <a href="#" id="chname">change</a>` : "Comments go straight to the editor"}</span><button class="btn go" id="post">Send comment</button></div></div>
     </div>
     <div class="side" id="side"></div>
   </div>
@@ -244,7 +258,7 @@ function renderSide() {
   const shown = th.filter(c => S.filter === "all" || (S.filter === "open" ? !c.resolved : c.resolved));
   const hist = S.data.approvals.filter(a => a.v === S.v);
   $("#side").innerHTML = `<div class="sh"><b>Comments on Version ${v.v}</b><span class="chip">${th.length}</span></div>
-    <div class="filters">${[["open", "Open"], ["resolved", "Resolved"], ["all", "All"]].map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? "on" : ""}">${l} ${th.filter(c => k === "all" || (k === "open" ? !c.resolved : c.resolved)).length}</button>`).join("")}</div>
+    ${th.some(c => c.resolved) ? "" : "<!-- -->"}<div class="filters" ${th.some(c => c.resolved) ? "" : "hidden"}>${[["open", "Open"], ["resolved", "Resolved"], ["all", "All"]].map(([k, l]) => `<button data-f="${k}" class="${S.filter === k ? "on" : ""}">${l} ${th.filter(c => k === "all" || (k === "open" ? !c.resolved : c.resolved)).length}</button>`).join("")}</div>
     <div class="list">${shown.length ? shown.map(c => `<div class="c ${c.resolved ? "res" : ""}" data-id="${c.id}">
         <div class="h"><span class="av ${c.author_kind === "editor" ? "ed" : ""}">${esc(initials(c.author))}</span><span class="who ${c.author_kind === "editor" ? "ed" : ""}">${esc(c.author)}${c.author_kind === "editor" ? " · editor" : ""}</span>
           ${c.t != null ? `<span class="tm mono" data-t="${c.t}">${fmt(c.t)}${c.end_t ? " → " + fmt(c.end_t) : ""}</span>` : `<span class="chip">Whole video</span>`}
@@ -292,8 +306,9 @@ function approveDialog() {
 }
 function changesDialog() {
   askName().then(n => { if (!n) return;
-    modal(`<h3>Request changes to Version ${S.v}</h3><div class="muted">Say what should change. Your comments on the video go along with it.</div>
-      <textarea id="cn" rows="4" placeholder="e.g. Make the intro shorter and use the new logo"></textarea><div class="crow" style="justify-content:flex-end"><button class="btn" id="cc">Cancel</button><button class="btn warn" id="cok">Send to the editor</button></div>`);
+    const mine = S.data.comments.filter(c => c.v === S.v && c.author_kind === "client" && !c.parent_id && !c.resolved).length;
+    modal(`<h3>Request changes to Version ${S.v}</h3><div class="muted">${mine ? `Your ${mine} comment${mine === 1 ? "" : "s"} on the video go${mine === 1 ? "es" : ""} along with this. Add anything else below.` : "Say what should change."}</div>
+      <textarea id="cn" rows="4" placeholder="e.g. Make the intro shorter and use the new logo">${mine ? "Please see my comments on the video." : ""}</textarea><div class="crow" style="justify-content:flex-end"><button class="btn" id="cc">Cancel</button><button class="btn warn" id="cok">Send to the editor</button></div>`);
     $("#cc").onclick = closeModal;
     $("#cok").onclick = async () => { const t = $("#cn").value.trim(); if (!t) return toast("Say what needs to change"); $("#cok").disabled = true;
       const r = await api("decide", { v: S.v, decision: "changes", note: t });
@@ -308,21 +323,32 @@ function wire(v, prev, keep) {
     if (vid.paused && !v0.paused) v0.pause(); if (!vid.paused && v0.paused && vid.currentTime < (v0.duration || 0)) v0.play().catch(() => {}); };
   const stage = $(".stage");
   const paint = () => { const f = vid.currentTime / dur() * 100; $("#fill").style.width = f + "%"; $("#head").style.left = f + "%"; stage.classList.toggle("playing", !vid.paused); stage.classList.toggle("drawing", S.draw);
-    $("#tm").textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`; if (!S.general) $("#at").textContent = S.range != null ? fmt(S.range) + " → " + fmt(vid.currentTime) : fmt(vid.currentTime);
+    $("#tm").textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`; if (!S.general) $("#at").textContent = "At " + fmt(vid.currentTime);
     $("#play").textContent = vid.paused ? "▶" : "❚❚"; sync(); };
   ["timeupdate", "play", "pause", "seeked"].forEach(e => vid.addEventListener(e, paint));
   vid.addEventListener("play", () => { $("#ov").hidden = true; if (!S.played[S.v]) { S.played[S.v] = 1; api("activity", { kind: "played", v: S.v }); } });
   vid.addEventListener("loadedmetadata", () => { renderMarkers(); fit(); if (keep) { vid.currentTime = keep.t; if (!keep.paused) vid.play(); } paint(); });
   (function f() { if (vid.isConnected) { if (!vid.paused) paint(); requestAnimationFrame(f); } })();
   const toggle = () => vid.paused ? vid.play() : vid.pause();
-  $("#play").onclick = toggle; vid.onclick = () => { if (!S.draw) toggle(); }; $("#bigplay").onclick = toggle;
+  $("#play").onclick = toggle; $("#bigplay").onclick = toggle;
+  // tap the video to play or pause; double-tap the left or right half to skip 5 s
+  let tapT = null, lastTap = 0;
+  const skipFx = side => { const s = $("#skipfx"); s.textContent = side < 0 ? "« 5 s" : "5 s »"; s.style.left = side < 0 ? "12%" : ""; s.style.right = side < 0 ? "" : "12%"; s.classList.add("on"); clearTimeout(skipFx.h); skipFx.h = setTimeout(() => s.classList.remove("on"), 600); };
+  vid.onclick = e => { if (S.draw) return; const now = Date.now(), r = vid.getBoundingClientRect(), side = (e.clientX - r.left) < r.width / 2 ? -1 : 1;
+    if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; vid.currentTime = Math.max(0, Math.min(dur(), vid.currentTime + side * 5)); skipFx(side); paint(); return; }
+    lastTap = now; tapT = setTimeout(toggle, 260); };
+  vid.addEventListener("ended", () => { $("#endsc").hidden = false; });
+  vid.addEventListener("play", () => { $("#endsc").hidden = true; });
+  $("#endAgain").onclick = () => { vid.currentTime = 0; vid.play(); };
+  const ea = $("#endApprove"); if (ea) ea.onclick = approveDialog;
+  const ec = $("#endChanges"); if (ec) ec.onclick = changesDialog;
+  $("#moreb").onclick = e => { e.stopPropagation(); const m = $("#menu"); m.hidden = !m.hidden; };
+  document.onclick = e => { const m = $("#menu"); if (m && !e.target.closest(".more")) m.hidden = true; };
+  $$("[data-spd]").forEach(b => b.onclick = () => { S.speed = +b.dataset.spd; vid.playbackRate = S.speed; $$("[data-spd]").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#restart").onclick = () => { $("#menu").hidden = true; vid.currentTime = 0; vid.play(); };
   const ac = $("#addc"); if (ac) ac.onclick = e => { e.stopPropagation(); vid.pause(); S.general = false; const c = $("#cin"); c.focus({ preventScroll: true }); $("#compose").scrollIntoView({ block: "center", behavior: "smooth" }); };
-  $$("[data-q]").forEach(b => b.onclick = () => { const c = $("#cin"), prevQ = $$("[data-q].on")[0]; vid.pause();
-    if (!c.value.trim() || (prevQ && c.value === prevQ.dataset.tx)) c.value = b.dataset.tx;
-    $$("[data-q]").forEach(x => x.classList.toggle("on", x === b)); c.focus(); c.setSelectionRange(c.value.length, c.value.length); });
   const step = n => { vid.pause(); vid.currentTime = Math.max(0, Math.min(dur(), vid.currentTime + n / 30)); paint(); };
-  $("#back").onclick = () => step(-1); $("#fwd").onclick = () => step(1);
-  $("#spd").onchange = e => { S.speed = +e.target.value; vid.playbackRate = S.speed; };
+
   $("#fs").onclick = () => { const s = $(".stage"); document.fullscreenElement ? document.exitFullscreen() : (s.requestFullscreen ? s.requestFullscreen() : vid.webkitEnterFullscreen && vid.webkitEnterFullscreen()); };
   const cb = $("#cmp"); if (cb) cb.onclick = () => { S.cmp = !S.cmp; render(); };
   const dl = $("#dl"); if (dl) dl.onclick = () => api("activity", { kind: "downloaded", v: S.v });
@@ -337,10 +363,21 @@ function wire(v, prev, keep) {
   cv.onpointerdown = e => { if (!S.draw) return; vid.pause(); cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect(); cur = [[(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]]; S.strokes.push(cur); };
   cv.onpointermove = e => { if (!cur) return; const r = cv.getBoundingClientRect(); cur.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); paintStrokes(ctx, cv.width, cv.height); };
   cv.onpointerup = () => { if (!cur) return; cur = null;
-    if (!$("#clr")) { $("#rangeb").insertAdjacentHTML("afterend", `<button class="btn sm" id="clr">Clear drawing</button>`);
+    if (!$("#clr")) { $("#drawb").insertAdjacentHTML("afterend", `<button class="btn sm" id="clr">Clear drawing</button>`);
       $("#clr").onclick = () => { S.strokes = []; paintStrokes(ctx, cv.width, cv.height); $("#clr").remove(); }; } };
   $("#drawb").onclick = () => { S.draw = !S.draw; if (S.draw) { vid.pause(); toast("Draw on the picture, then write your comment"); } render(); };
-  $("#rangeb").onclick = () => { S.range = S.range == null ? vid.currentTime : null; if (S.range != null) toast("Range starts here. Move to where it ends, then write"); render(); };
+  // speak the comment instead of typing it (phone or computer microphone, where the browser supports it)
+  const mb = $("#micb"); let rec = null;
+  if (mb) mb.onclick = () => { if (rec) { rec.stop(); return; }
+    try { rec = new SR(); } catch (e) { toast("Speaking isn't available here"); return; }
+    rec.lang = navigator.language || "en-US"; rec.interimResults = true; rec.continuous = true; vid.pause();
+    const before = cin.value ? cin.value.replace(/\s*$/, " ") : "";
+    rec.onresult = ev => { let said = ""; for (const x of ev.results) said += x[0].transcript; cin.value = before + said; };
+    rec.onerror = ev => toast(ev.error === "not-allowed" ? "Allow the microphone to speak your comment" : "Couldn't hear that. Try again");
+    rec.onend = () => { rec = null; mb.textContent = "🎤 Speak"; mb.classList.remove("go"); };
+    rec.start(); mb.textContent = "■ Stop"; mb.classList.add("go"); toast("Listening… say your comment"); };
+  const chn = $("#chname"); if (chn) chn.onclick = async e => { e.preventDefault(); const old = S.name; S.name = ""; const n = await askName();
+    if (!n) { S.name = old; return; } $("#asname").innerHTML = `Commenting as <b>${esc(n)}</b>`; toast("Name changed"); };
   const clr = $("#clr"); if (clr) clr.onclick = () => { S.strokes = []; render(); };
   $("#at").onclick = () => { S.general = !S.general; render(); };
   const cin = $("#cin"); cin.onfocus = () => vid.pause();
