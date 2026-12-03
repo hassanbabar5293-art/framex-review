@@ -350,9 +350,9 @@ function render(soft) {
     <aside class="rcol">
       <div class="rhead"><h2>${esc(d.project_name)}</h2><div class="muted small">Pause anywhere and say what to change.</div>
         <div class="rh2"><b>Comments</b><span class="chip" id="ccount">0</span></div>
-        <div class="rtools"><input class="in srch" id="csearch" placeholder="Search comments" value="${esc(S.q || "")}" autocomplete="off">
+        <div class="rtools">
           <button class="in sortb" id="csort" title="Sort by time in the video or newest first">⇅ ${S.sort === "new" ? "Newest" : "Time"}</button>
-          <select class="in fsel" id="cfilter">${[["all", "All"], ["open", "Open"], ["resolved", "Resolved"]].map(([k, l]) => `<option value="${k}" ${S.filter === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+</div></div>
       <div class="side" id="side"></div>
       ${v.status === "approved" ? "" : `<div class="compose" id="compose">
         <div class="atts" id="atts"></div>
