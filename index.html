@@ -94,7 +94,16 @@ textarea:focus,.in:focus{border-color:var(--brand)}
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(255,255,255,.1);flex:none}.av.ed{background:var(--brandsoft);color:var(--brand)}
 .steps{margin:0;padding-left:22px;display:grid;gap:8px;color:var(--ink2);line-height:20px}
 .decidebar{display:none}
-.filters[hidden]{display:none}.small{font-size:12px}.small a{color:var(--brand)}
+.filters[hidden]{display:none}
+.atts{display:grid;gap:6px}.atts:empty{display:none}
+.att{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.att img,.att .vi{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#000;display:grid;place-items:center;flex:none;font-size:20px}
+.att div{flex:1;min-width:0;display:grid;gap:3px}.att b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.att span{font-size:11px;color:var(--muted)}
+.pbar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.att button{width:32px;height:32px;border-radius:8px;color:var(--muted);flex:none}.att button:hover{color:var(--red)}
+.catt{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.catt a{display:block;font-size:12px;color:var(--ink2)}.catt img{width:100%;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#000;display:block}
+.catt video{grid-column:1/-1;width:100%;max-height:240px;border-radius:8px;background:#000}.small{font-size:12px}.small a{color:var(--brand)}
 .more{position:relative}.menu{position:absolute;right:0;bottom:44px;z-index:30;min-width:230px;padding:8px;border-radius:12px;background:var(--raise);border:1px solid var(--line2);box-shadow:0 12px 32px rgba(0,0,0,.55);display:grid;gap:4px}
 .menu[hidden]{display:none}.mlabel{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px}
 .mrow{display:flex;gap:4px}.mrow button{flex:1;height:34px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:12.5px}.mrow button.on{background:var(--brand);color:var(--brandink)}
@@ -125,7 +134,7 @@ function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("s
 const TOKEN = (location.hash.slice(1) || new URLSearchParams(location.search).get("t") || "").trim();
 const K = "fxr-" + TOKEN.slice(0, 10);
 const S = { pw: sessionStorage.getItem(K + "-pw") || "", name: localStorage.getItem("fxr-name") || "", data: null, v: null, cmp: false, general: false,
-  draw: false, strokes: [], range: null, filter: "open", since: null, played: {}, speed: 1 };
+  draw: false, strokes: [], range: null, filter: "open", since: null, played: {}, speed: 1, files: [] };
 
 async function api(action, body = {}) {
   const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -189,6 +198,22 @@ async function poll() {
 }
 
 const STATUS = { pending: ["Waiting for your review", "amber"], approved: ["Approved", "ok"], changes: ["Changes requested", "red"] };
+const EXT_TYPE = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", heic: "image/heic", heif: "image/heif",
+  mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm" };
+const fileType = fl => { const t = (fl.type || "").toLowerCase(), byExt = EXT_TYPE[(fl.name.split(".").pop() || "").toLowerCase()];
+  return Object.values(EXT_TYPE).includes(t) ? t : byExt || ""; };
+function upOne(x, i) {
+  return new Promise(async (res, rej) => {
+    const a = await api("attach", { type: x.type, size: x.file.size, name: x.file.name, v: S.v }); if (!a.ok) return rej(new Error(a.error || "Upload failed"));
+    const q = new XMLHttpRequest(); q.open("PUT", a.upload_url); q.setRequestHeader("Content-Type", x.type);
+    q.upload.onprogress = e => { if (e.total) { x.pct = Math.round(e.loaded / e.total * 100); const b = document.getElementById("pb" + i); if (b) b.style.width = x.pct + "%"; } };
+    q.onload = () => q.status < 300 ? res({ path: a.path, name: x.file.name, type: x.type, size: x.file.size }) : rej(new Error("Upload failed. Try again"));
+    q.onerror = () => rej(new Error("Upload failed. Check your connection")); q.send(x.file); });
+}
+const attHtml = c => (c.attachments || []).length ? `<div class="catt">${c.attachments.map(a => !a.url ? "" : a.type.startsWith("video/")
+  ? `<video src="${a.url}" controls playsinline preload="metadata"></video>`
+  : `<a href="${a.url}" target="_blank" rel="noopener" title="${esc(a.name)}"><img src="${a.url}" alt="${esc(a.name)}" loading="lazy" onerror="this.parentNode.textContent='📷 '+this.alt"></a>`).join("")}</div>` : "";
+window.addEventListener("beforeunload", e => { if (S.files.length) { e.preventDefault(); e.returnValue = ""; } });
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition, SPEECH = !!SR;
 window.addEventListener("beforeunload", e => { const c = document.getElementById("cin"); if (c && c.value.trim()) { e.preventDefault(); e.returnValue = ""; } });
 const QUICK = [["👍 Love this", "Love this part"], ["✂ Cut this", "Cut this part"], ["🔤 Change the text", "Change the text here: "], ["🔊 Sound", "Sound issue here: "],
@@ -224,8 +249,9 @@ function render(soft) {
       <div class="compose" id="compose">
         <div class="clabel">Leave a comment</div>
         <div class="crow"><button class="at mono ${S.general ? "gen" : ""}" id="at" title="Tap to switch between this moment and the whole video">${S.general ? "Whole video" : "At 0:00.0"}</button>
-          <button class="btn sm ${S.draw ? "go" : ""}" id="drawb">${S.draw ? "✓ Drawing" : "✎ Draw"}</button>${SPEECH ? `<button class="btn sm" id="micb">🎤 Speak</button>` : ""}
+          <button class="btn sm ${S.draw ? "go" : ""}" id="drawb">${S.draw ? "✓ Drawing" : "✎ Draw"}</button>${SPEECH ? `<button class="btn sm" id="micb">🎤 Speak</button>` : ""}<button class="btn sm" id="attb">📎 Photo or video</button><input type="file" id="attin" accept="image/*,video/*,.heic,.heif,.mov" multiple hidden>
           ${S.strokes.length ? `<button class="btn sm" id="clr">Clear drawing</button>` : ""}</div>
+        <div class="atts" id="atts"></div>
         <textarea id="cin" rows="2" placeholder="${S.general ? "What would you like to change in the whole video?" : "What would you like to change here?"}"></textarea>
         <div class="crow" style="justify-content:flex-end"><span class="quiet small" id="asname" style="margin-right:auto">${S.name ? `Commenting as <b>${esc(S.name)}</b> · <a href="#" id="chname">change</a>` : "Comments go straight to the editor"}</span><button class="btn go" id="post">Send comment</button></div></div>
     </div>
@@ -263,7 +289,7 @@ function renderSide() {
         <div class="h"><span class="av ${c.author_kind === "editor" ? "ed" : ""}">${esc(initials(c.author))}</span><span class="who ${c.author_kind === "editor" ? "ed" : ""}">${esc(c.author)}${c.author_kind === "editor" ? " · editor" : ""}</span>
           ${c.t != null ? `<span class="tm mono" data-t="${c.t}">${fmt(c.t)}${c.end_t ? " → " + fmt(c.end_t) : ""}</span>` : `<span class="chip">Whole video</span>`}
           ${c.resolved ? `<span class="chip ok">Resolved</span>` : ""}<span class="when">${when(c.created_at)}</span></div>
-        <div class="txt">${esc(c.body)}</div>${c.drawing_url ? `<img class="dr" src="${c.drawing_url}" alt="drawing">` : ""}
+        ${c.body ? `<div class="txt">${esc(c.body)}</div>` : ""}${c.drawing_url ? `<img class="dr" src="${c.drawing_url}" alt="drawing">` : ""}${attHtml(c)}
         ${c.replies.length ? `<div class="reps">${c.replies.map(r => `<div class="rep"><b class="${r.author_kind === "editor" ? "ed" : ""}">${esc(r.author)}</b> <span>${esc(r.body)}</span> <span class="quiet" style="font-size:11px">${when(r.created_at)}</span></div>`).join("")}</div>` : ""}
         <div class="acts"><button data-reply="${c.id}">Reply</button><button data-res="${c.id}" data-on="${c.resolved ? 0 : 1}">${c.resolved ? "Reopen" : "Resolve"}</button></div>
         <div class="rbox" id="rb-${c.id}" hidden><textarea placeholder="Reply…"></textarea><button class="btn sm go" data-send="${c.id}">Send</button></div></div>`).join("")
@@ -382,13 +408,30 @@ function wire(v, prev, keep) {
   $("#at").onclick = () => { S.general = !S.general; render(); };
   const cin = $("#cin"); cin.onfocus = () => vid.pause();
   cin.onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("#post").click(); };
-  $("#post").onclick = async () => { const t = cin.value.trim(); if (!t) return toast("Write your comment first"); if (!(await askName())) return;
+  $("#post").onclick = async () => { const t = cin.value.trim(); if (!t && !S.files.length) return toast("Write your comment or add a photo or video"); if (!(await askName())) return;
+    const pb = $("#post"); let attachments = [];
+    if (S.files.length) { pb.disabled = true;
+      try { for (let i = 0; i < S.files.length; i++) { pb.textContent = `Uploading ${i + 1} of ${S.files.length}…`; attachments.push(await upOne(S.files[i], i)); } }
+      catch (e) { pb.disabled = false; pb.textContent = "Send comment"; return toast(e.message || "Upload failed. Try again"); }
+      pb.textContent = "Sending…"; }
     let at = S.general ? null : vid.currentTime, end = null;
     if (!S.general && S.range != null) { at = Math.min(S.range, vid.currentTime); end = Math.max(S.range, vid.currentTime); }
     const drawing = S.strokes.length && !S.general ? exportDrawing(vid) : null;
-    $("#post").disabled = true; const r = await api("comment", { v: S.v, t: at, end_t: end, body: t, drawing });
-    if (r.ok) { S.data.comments.push(r.comment); S.strokes = []; S.draw = false; S.range = null; S.filter = "open"; render(); toast("✓ Comment sent to the editor"); }
-    else { $("#post").disabled = false; toast(r.error || "Could not post"); } };
+    $("#post").disabled = true; const r = await api("comment", { v: S.v, t: at, end_t: end, body: t, drawing, attachments });
+    if (r.ok) { S.data.comments.push(r.comment); S.files.forEach(x => x.preview && URL.revokeObjectURL(x.preview)); S.files = []; S.strokes = []; S.draw = false; S.range = null; S.filter = "open"; render(); toast("✓ Comment sent to the editor"); }
+    else { $("#post").disabled = false; $("#post").textContent = "Send comment"; toast(r.error || "Could not post"); } };
+  // photos and videos: pick, check, preview, remove
+  const renderAtts = () => { const box = $("#atts"); if (!box) return;
+    box.innerHTML = S.files.map((x, i) => `<div class="att">${x.preview ? `<img src="${x.preview}" alt="">` : `<span class="vi">${x.type.startsWith("video/") ? "🎬" : "📷"}</span>`}
+      <div><b>${esc(x.file.name)}</b><span>${(x.file.size / 1e6).toFixed(1)} MB</span><i class="pbar"><i id="pb${i}" style="width:${x.pct || 0}%"></i></i></div><button data-rm="${i}" aria-label="Remove ${esc(x.file.name)}">✕</button></div>`).join("");
+    $$("[data-rm]", box).forEach(b => b.onclick = () => { const x = S.files.splice(+b.dataset.rm, 1)[0]; if (x && x.preview) URL.revokeObjectURL(x.preview); renderAtts(); }); };
+  $("#attb").onclick = () => { vid.pause(); $("#attin").click(); };
+  $("#attin").onchange = e => { for (const fl of e.target.files) { if (S.files.length >= 6) { toast("Up to 6 files a comment"); break; }
+      const type = fileType(fl); if (!type) { toast(`${fl.name} isn't a photo or video`); continue; }
+      if (fl.size > 50 * 1024 * 1024) { toast(`${fl.name} is over 50 MB. Send a shorter clip`); continue; }
+      S.files.push({ file: fl, type, preview: /^image\/(jpeg|png|webp|gif)$/.test(type) ? URL.createObjectURL(fl) : "" }); }
+    e.target.value = ""; renderAtts(); };
+  renderAtts();
   document.onkeydown = e => { if (e.target.matches("input,textarea,select")) return;
     if (e.key === " ") { e.preventDefault(); toggle(); } else if (e.key === "ArrowLeft") vid.currentTime -= e.shiftKey ? 5 : 1; else if (e.key === "ArrowRight") vid.currentTime += e.shiftKey ? 5 : 1;
     else if (e.key === ",") step(-1); else if (e.key === ".") step(1); else if (e.key === "c" || e.key === "C") { e.preventDefault(); cin.focus(); } };
