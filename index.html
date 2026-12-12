@@ -5,7 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Video review</title>
+<title>Video review · Frame X Studio</title>
+<meta name="description" content="Your video is ready. Watch it, comment on exact moments and approve it. No sign-in needed.">
+<meta property="og:site_name" content="Frame X Studio">
+<meta property="og:title" content="Your video is ready for review">
+<meta property="og:description" content="Watch it, comment on exact moments and approve it. No sign-in needed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hassanbabar5293-art.github.io/framex-review/">
+<meta property="og:image" content="https://hassanbabar5293-art.github.io/framex-review/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hassanbabar5293-art.github.io/framex-review/preview.png">
+<meta name="theme-color" content="#0E1016">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232EB98C'/%3E%3Cpath d='M25 19v26l21-13z' fill='%230D1A16'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://hassanbabar5293-art.github.io/framex-review/icon.png">
 <style>
 :root{--bg:#14171F;--panel:#1C2029;--raise:#242A35;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);--ink:#F3F1EC;--ink2:rgba(243,241,236,.82);
   --muted:rgba(243,241,236,.6);--quiet:rgba(243,241,236,.42);--brand:#2EB98C;--brandink:#0D1A16;--brandsoft:rgba(46,185,140,.15);--amber:#FBBF24;--amberbg:rgba(251,191,36,.13);
@@ -141,7 +154,8 @@ video{touch-action:manipulation}
 body{background:#0E1016}
 .tb{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line);background:#0E1016}
 .logo{width:32px;height:32px;border-radius:9px;background:var(--brand);color:var(--brandink);display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}
-.tbt{min-width:0}.crumb{font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--ink)}.crumb .sep{color:var(--quiet)}
+.tbt{min-width:0}.brand{font-weight:800;font-size:15px;letter-spacing:-.01em;white-space:nowrap}.brand span{font-weight:500;color:var(--muted);margin-left:5px;font-size:13px}
+.bsep{width:1px;height:26px;background:var(--line2);flex:none}.crumb{font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--ink)}.crumb .sep{color:var(--quiet)}
 .tbt .sub{font-size:11.5px;color:var(--muted)}
 .body2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:12px}
 .body2.hasv{grid-template-columns:230px minmax(0,1fr) 380px}
@@ -223,6 +237,7 @@ kbd{min-width:28px;padding:2px 7px;border-radius:6px;background:rgba(127,127,127
 <div id="toast"></div>
 <script>
 const API = "https://glrpxhvjixgybqwqwryq.supabase.co/functions/v1/review-api";
+const BRAND = "Frame X";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = t => { t = Math.max(0, t || 0); return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + "." + Math.floor((t % 1) * 10); };
@@ -258,7 +273,7 @@ async function boot() {
   if (r.need_password) return passwordGate(r);
   if (r.error) return gate(r.error);
   S.data = r; S.since = r.now; S.v = S.v || (r.versions.length ? r.versions[r.versions.length - 1].v : null);
-  document.title = `${r.project_name} · review`;
+  document.title = `${r.project_name} · ${BRAND} review`;
   render();
   setInterval(poll, 5000);
   if (r.versions.length) welcome();
@@ -318,7 +333,7 @@ const QUICK = [["👍 Love this", "Love this part"], ["✂ Cut this", "Cut this 
 const initials = s => (s || "?").split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
 function render(soft) {
   const d = S.data, v = d.versions.find(x => x.v === S.v);
-  if (!v) { $("#app").innerHTML = `<header class="tb"><div class="logo">▶</div><div class="tbt"><div class="crumb"><b>${esc(d.project_name)}</b></div><div class="sub">${esc(d.client)}</div></div></header><div class="empty">No version has been shared yet. This page updates by itself when it is.</div>`; return; }
+  if (!v) { $("#app").innerHTML = `<header class="tb"><div class="logo" title="${BRAND}">▶</div><div class="tbt"><div class="crumb"><b>${esc(d.project_name)}</b></div><div class="sub">${esc(d.client)}</div></div></header><div class="empty">No version has been shared yet. This page updates by itself when it is.</div>`; return; }
   const prev = d.versions.filter(x => x.v < v.v).pop(), cmp = S.cmp && prev;
   const vid = $("#vid"), keep = vid && soft && +vid.dataset.v === v.v ? { t: vid.currentTime, paused: vid.paused } : null;
   if (soft && vid && +vid.dataset.v === v.v && !!$("#vid0") === !!cmp) { renderSide(); renderMarkers(); renderTop(); return; }
@@ -386,7 +401,7 @@ async function changeName() {
 function renderTop() {
   const d = S.data, v = d.versions.find(x => x.v === S.v), [st, sc] = STATUS[v.status] || STATUS.pending;
   const latest = d.versions[d.versions.length - 1];
-  $("#top").innerHTML = `<div class="logo">▶</div><div class="tbt"><div class="crumb">${d.client ? esc(d.client) + ` <span class="sep">›</span> ` : ""}<b>${esc(d.project_name)}</b></div>
+  $("#top").innerHTML = `<div class="logo" title="${BRAND}">▶</div><div class="brand hide-s">${BRAND}<span>Studio</span></div><span class="bsep hide-s"></span><div class="tbt"><div class="crumb">${d.client ? esc(d.client) + ` <span class="sep">›</span> ` : ""}<b>${esc(d.project_name)}</b></div>
       <div class="sub">${d.versions.length === 1 ? "1 version" : d.versions.length + " versions"} sent to you</div></div>
     <span class="grow"></span><span class="quiet small hide-s">No sign-in needed</span><button class="ib thb" id="themeb" title="Light or dark">${document.documentElement.classList.contains("light") ? "☾" : "☀"}</button><button class="btn sm" id="nameBtn">${S.name ? "👤 " + esc(S.name) : "Add your name"}</button>`;
   $("#themeb").onclick = () => { const on = document.documentElement.classList.toggle("light"); try { localStorage.setItem("fxr-theme", on ? "light" : "dark"); } catch (e) {} $("#themeb").textContent = on ? "☾" : "☀"; };
