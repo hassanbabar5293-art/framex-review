@@ -537,7 +537,8 @@ function wire(v, prev, keep) {
   $("#volb").onclick = () => { vid.muted = !vid.muted; $("#volb").textContent = vid.muted ? "🔇" : "🔊"; };
   const kl = $("#keysl"); if (kl) kl.onclick = e => { e.preventDefault(); shortcuts(); };
   const ac = $("#addc"); if (ac) ac.onclick = e => { e.stopPropagation(); vid.pause(); S.general = false; const c = $("#cin"); c.focus({ preventScroll: true }); $("#compose").scrollIntoView({ block: "center", behavior: "smooth" }); };
-  const step = n => { vid.pause(); vid.currentTime = Math.max(0, Math.min(dur(), vid.currentTime + n / 30)); paint(); };
+  const fps = () => ((S.data.versions.find(x => x.v === S.v) || {}).fps) || 30;  // the video's real frame rate
+  const step = n => { vid.pause(); const r = fps(); vid.currentTime = Math.max(0, Math.min(dur() - 0.5 / r, (Math.floor(vid.currentTime * r + 1e-3) + n + 0.25) / r)); paint(); };
 
   $("#fs").onclick = () => { const s = $(".stage"); document.fullscreenElement ? document.exitFullscreen() : (s.requestFullscreen ? s.requestFullscreen() : vid.webkitEnterFullscreen && vid.webkitEnterFullscreen()); };
   const cb = $("#cmp"); if (cb) cb.onclick = () => { S.cmp = !S.cmp; render(); };
